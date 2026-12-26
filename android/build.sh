@@ -5,12 +5,12 @@ set -e
 cd "$(dirname "$0")"
 BT="$SDK/build-tools/35.0.0"; JAR="$SDK/platforms/android-35/android.jar"; W=$(mktemp -d); OUT=$(realpath -m "$1")
 mkdir -p "$W/assets" "$W/c"
-cp rubik.woff2 "$W/assets/"
+cp *.woff2 "$W/assets/"
 # Fon dibawa dalam app supaya jalan tanpa internet
 python3 - ../index.html "$W/assets/index.html" <<'P'
 import re,sys
 s=open(sys.argv[1]).read()
-s,n=re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>','<style>@font-face{font-family:Rubik;src:url(rubik.woff2);font-weight:300 900}</style>',s)
+s,n=re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>','<style>@font-face{font-family:Figtree;src:url(figtree.woff2);font-weight:300 900}@font-face{font-family:"Playfair Display";src:url(playfair.woff2);font-weight:400 900}</style>',s)
 assert n==1
 open(sys.argv[2],'w').write(s)
 P

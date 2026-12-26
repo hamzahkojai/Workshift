@@ -13,4 +13,4 @@ Bayaran OT = jam OT x gaji sejam x kadar. Kadar disimpan ikut bulan mula, jadi k
 
 Folder `android/` membungkus `index.html` sebagai app yang jalan tanpa internet. `android/build.sh` membina APK. Kunci tandatangan tidak disimpan dalam repo ini, dan kunci yang sama mesti dipakai untuk setiap versi baru supaya telefon boleh update tanpa buang data. Naikkan `versionCode` dalam `AndroidManifest.xml` untuk setiap versi.
 
-Fon Rubik ikut lesen dalam `android/RUBIK-LICENSE.txt`.
+Fon Figtree dan Playfair Display ikut lesen dalam `android/FONT-LICENSES.txt`.

@@ -29,12 +29,16 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
+        web.setBackgroundColor(0xFF4D8CA6);
         web.addJavascriptInterface(new Telefon(), "Telefon");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 String url = r.getUrl().toString();
-                String name = url.equals(ORIGIN) ? "index.html" : url.equals(ORIGIN + "rubik.woff2") ? "rubik.woff2" : null;
+                String name = url.equals(ORIGIN) ? "index.html" : null;
+                for (String f : new String[] {"figtree.woff2", "playfair.woff2"}) {
+                    if (url.equals(ORIGIN + f)) name = f;
+                }
                 try {
                     if (name != null) {
                         return new WebResourceResponse(name.endsWith("html") ? "text/html" : "font/woff2",
