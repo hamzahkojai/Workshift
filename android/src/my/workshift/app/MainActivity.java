@@ -4,7 +4,10 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -29,14 +32,15 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
-        web.setBackgroundColor(0xFF4D8CA6);
+        SharedPreferences p = getPreferences(MODE_PRIVATE);
+        pakaiWarna(p.getInt("bg", 0xFFECECEA), p.getBoolean("cerah", true));
         web.addJavascriptInterface(new Telefon(), "Telefon");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 String url = r.getUrl().toString();
                 String name = url.equals(ORIGIN) ? "index.html" : null;
-                for (String f : new String[] {"figtree.woff2", "playfair.woff2"}) {
+                for (String f : new String[] {"outfit.woff2"}) {
                     if (url.equals(ORIGIN + f)) name = f;
                 }
                 try {
@@ -59,6 +63,16 @@ public class MainActivity extends Activity {
         web.loadUrl(ORIGIN);
     }
 
+    /** Bar atas dan bawah telefon ikut warna latar tema. */
+    private void pakaiWarna(int bg, boolean cerah) {
+        web.setBackgroundColor(bg);
+        getWindow().getDecorView().setBackgroundColor(bg);
+        getWindow().setStatusBarColor(bg);
+        getWindow().setNavigationBarColor(bg);
+        getWindow().getDecorView().setSystemUiVisibility(cerah
+                ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
+    }
+
     /** Back menutup borang yang terbuka dahulu, kemudian baru keluar. */
     @Override
     public void onBackPressed() {
@@ -68,6 +82,14 @@ public class MainActivity extends Activity {
     }
 
     private class Telefon {
+        @JavascriptInterface
+        public void warna(String hex, boolean cerah) {
+            if (!hex.matches("#[0-9a-f]{6}")) return;
+            int bg = Color.parseColor(hex);
+            getPreferences(MODE_PRIVATE).edit().putInt("bg", bg).putBoolean("cerah", cerah).apply();
+            runOnUiThread(() -> pakaiWarna(bg, cerah));
+        }
+
         @JavascriptInterface
         public void salin(String text) {
             runOnUiThread(() -> ((ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE))

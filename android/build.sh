@@ -10,7 +10,7 @@ cp *.woff2 "$W/assets/"
 python3 - ../index.html "$W/assets/index.html" <<'P'
 import re,sys
 s=open(sys.argv[1]).read()
-s,n=re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>','<style>@font-face{font-family:Figtree;src:url(figtree.woff2);font-weight:300 900}@font-face{font-family:"Playfair Display";src:url(playfair.woff2);font-weight:400 900}</style>',s)
+s,n=re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>','<style>@font-face{font-family:Outfit;src:url(outfit.woff2);font-weight:100 900}</style>',s)
 assert n==1
 open(sys.argv[2],'w').write(s)
 P

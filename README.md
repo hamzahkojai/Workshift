@@ -9,6 +9,8 @@ Semua kod ada dalam `index.html`. Buka fail itu dalam browser untuk guna app.
 
 Bayaran OT = jam OT x gaji sejam x kadar. Kadar disimpan ikut tempoh gaji, jadi kadar baru tidak mengubah tempoh sebelumnya.
 
+Warna app boleh ditukar di butang Warna: tema nude atau bright, atau setiap warna sendiri. Tema disimpan bersama tetapan.
+
 Elaun shift dikira untuk setiap shift dalam tempoh gaji (asal: 7A RM 2.50, 7P RM 8.50) dan boleh diubah dalam Tetapan.
 
 Gaji dikira ikut tempoh gaji (contoh: November ialah 8 Nov hingga 4 Dis), bukan bulan kalendar. Tarikh tempoh yang belum diisi ialah anggaran. Gaji masuk 27hb, atau hari bekerja sebelumnya kalau 27hb jatuh pada Sabtu, Ahad atau cuti umum.
@@ -17,4 +19,4 @@ Gaji dikira ikut tempoh gaji (contoh: November ialah 8 Nov hingga 4 Dis), bukan 
 
 Folder `android/` membungkus `index.html` sebagai app yang jalan tanpa internet. `android/build.sh` membina APK. Kunci tandatangan tidak disimpan dalam repo ini, dan kunci yang sama mesti dipakai untuk setiap versi baru supaya telefon boleh update tanpa buang data. Naikkan `versionCode` dalam `AndroidManifest.xml` untuk setiap versi.
 
-Fon Figtree dan Playfair Display ikut lesen dalam `android/FONT-LICENSES.txt`.
+Fon Outfit ikut lesen dalam `android/FONT-LICENSES.txt`.
