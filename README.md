@@ -8,3 +8,9 @@ Semua kod ada dalam `index.html`. Buka fail itu dalam browser untuk guna app.
 - Di luar Claude, data disimpan dalam browser telefon itu sahaja, dan hilang kalau data browser dipadam.
 
 Bayaran OT = jam OT x gaji sejam x kadar. Kadar disimpan ikut bulan mula, jadi kadar baru tidak mengubah bulan sebelumnya.
+
+## App Android
+
+Folder `android/` membungkus `index.html` sebagai app yang jalan tanpa internet. `android/build.sh` membina APK. Kunci tandatangan tidak disimpan dalam repo ini, dan kunci yang sama mesti dipakai untuk setiap versi baru supaya telefon boleh update tanpa buang data. Naikkan `versionCode` dalam `AndroidManifest.xml` untuk setiap versi.
+
+Fon Rubik ikut lesen dalam `android/RUBIK-LICENSE.txt`.

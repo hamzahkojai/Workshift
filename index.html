@@ -97,7 +97,14 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:14px}legend{font-weight:60
 <fieldset><legend>Jenis shift</legend><p class="fine">Waktu baru dipakai untuk shift yang kau isi selepas ini. Tekan kotak warna untuk tukar warna.</p>
 <div id="types" style="display:grid;gap:12px"></div><button type="button" id="addT">Tambah jenis shift</button>
 </fieldset>
+<button type="button" id="bMove">Pindah atau backup data</button>
 <p class="err" id="setErr" role="alert"></p><div class="row end"><button type="button" data-x>Tutup</button><button class="main">Simpan</button></div></form></dialog>
+<dialog id="dMove" aria-labelledby="movT"><form id="fMove"><h2 id="movT">Pindah atau backup data</h2>
+<p class="fine">Untuk pindah ke app atau telefon lain: tekan "Salin data" di tempat lama, kemudian tampal di tempat baru. Simpan juga salinan ini sebagai backup.</p>
+<button type="button" id="bExp">Salin data</button>
+<label>Tampal data di sini<textarea id="mIn" rows="4" spellcheck="false" autocomplete="off"></textarea></label>
+<p class="fine">Hari dan tetapan yang ada dalam data itu akan menggantikan yang sama di sini. Hari lain tidak berubah.</p>
+<p class="err" id="movErr" role="alert"></p><div class="row end"><button type="button" data-x>Tutup</button><button class="main">Masukkan data</button></div></form></dialog>
 <div id="toast" role="status" hidden><span></span><button>Undo</button></div>
 
 <script>
@@ -235,7 +242,23 @@ $('fSet').onsubmit=e=>{e.preventDefault();const l=draft.filter(t=>!t.x),er=m=>$(
 
 $('bCopy').onclick=async()=>{const ds=all(new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate());if(!ds.length)return toast('Bulan ini masih kosong.');
   const tx='Jadual '+B[cur.getMonth()]+' '+cur.getFullYear()+'\n'+ds.map(([d,r])=>`${HS[D(mk(cur)+'-'+d).getDay()]} ${+d}: ${(type(r.t).k?type(r.t).k+' ':'')+type(r.t).n}${r.s?' '+r.s+'-'+r.e:''}${r.ot?' (OT '+num(r.ot)+' jam)':''}`).join('\n');
-  try{await navigator.clipboard.writeText(tx);toast('Jadual disalin. Boleh tampal dalam WhatsApp.')}catch(e){toast('Telefon tak benarkan salin dari halaman ini.')}};
+  copy(tx,'Jadual disalin. Boleh tampal dalam WhatsApp.')};
+async function copy(tx,ok){try{if(window.Telefon)window.Telefon.salin(tx);else await navigator.clipboard.writeText(tx);toast(ok)}catch(e){toast('Telefon tak benarkan salin dari halaman ini.')}}
+
+// Pindah data: hanya rekod yang sah diterima
+$('bMove').onclick=()=>{$('dSet').close();$('mIn').value='';$('movErr').textContent='';$('dMove').showModal()};
+$('bExp').onclick=()=>{$('dMove').close();copy(JSON.stringify({app:'jadual-shift',v:1,months,cfg}),'Data disalin. Tampal di app baru atau simpan sebagai backup.')};
+const T=/^([01]\d|2[0-3]):[0-5]\d$/,N=(x,m)=>Math.min(m,Math.max(0,+x||0));
+function readData(tx){const o=JSON.parse(tx);if(o.app!=='jadual-shift'||!o.months)throw 0;const days={};
+  for(const m in o.months)if(/^20\d\d-(0[1-9]|1[0-2])$/.test(m))for(const d in o.months[m]){const x=o.months[m][d],k=m+'-'+d;if(!/^\d\d$/.test(d)||key(D(k))!==k||!x||typeof x.t!=='string')continue;
+    const y={t:x.t.slice(0,20),n:String(x.n||'').slice(0,300),ot:N(x.ot,24)};if(+x.m)y.m=N(x.m,10);if(T.test(x.s)&&T.test(x.e)){y.s=x.s;y.e=x.e;y.b=N(x.b,600)}days[k]=y}
+  const ty=(o.cfg?.types||[]).filter(t=>t&&typeof t.id==='string'&&t.n&&T.test(t.s)&&T.test(t.e)).map(t=>({id:t.id.slice(0,20),n:String(t.n).slice(0,14),s:t.s,e:t.e,b:N(t.b,600),c:N(t.c,P.length-1)|0,...(t.k?{k:String(t.k).slice(0,3)}:{}),...(t.x?{x:1}:{})}));
+  const pay=(o.cfg?.pay||[]).filter(p=>p&&/^20\d\d-\d\d$/.test(p.from)).map(p=>({from:p.from,mode:p.mode==='jam'?'jam':'bulan',asas:N(p.asas,1e7),rate:N(p.rate,1e5),m:Object.fromEntries([...'norp'].map(q=>[q,N(p.m?.[q],10)||PAY.m[q]])),el:N(p.el,1e7),po:N(p.po,1e7)}));
+  return{days,ty,pay}}
+$('fMove').onsubmit=e=>{e.preventDefault();let o;try{o=readData($('mIn').value.trim())}catch(x){$('movErr').textContent='Data ini tak lengkap atau bukan dari app ini. Salin semula dan cuba lagi.';return}
+  if(o.ty.some(t=>!t.x))cfg={types:o.ty,pay:o.pay};push('tetapan');const n=Object.keys(o.days).length;$('dMove').close();if(n)change(o.days,n+' hari dimasukkan.');else{draw();toast('Tetapan dimasukkan.')}};
+// Butang Back telefon
+window.tutup=()=>{const d=document.querySelector('dialog[open]');if(d)d.close();return!!d};
 
 // Kekalkan borang yang sedang diisi bila versi baru dimuatkan
 const F=['dS','dE','dB','dO','dN','pS','pW','sG','sA','sR','sMn','sMo','sMr','sMp','sE','sP','dM'];let held=null;

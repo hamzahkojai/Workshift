@@ -1,0 +1,11 @@
+<resources>
+  <string name="app_name">Jadual Shift</string>
+  <color name="ic_bg">#1F6FEB</color>
+  <style name="App" parent="@android:style/Theme.DeviceDefault.DayNight">
+    <item name="android:windowNoTitle">true</item>
+    <item name="android:windowActionBar">false</item>
+    <item name="android:statusBarColor">#1D1A2B</item>
+    <item name="android:navigationBarColor">#1D1A2B</item>
+    <item name="android:windowLightStatusBar">false</item>
+  </style>
+</resources>
