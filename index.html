@@ -35,7 +35,11 @@ main{max-width:760px;margin:auto;padding:18px 14px calc(120px + env(safe-area-in
 #cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}
 #cal span{font-size:13px;font-weight:600;text-align:center;color:var(--soft)}
 #cal button{min-height:68px;padding:5px 0;border:1px solid #ffffffe6;border-radius:15px;background:linear-gradient(#ffffffa6,#fff0 45%),var(--c,#ffffff80);color:var(--ink);display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:500;line-height:1.25;overflow:hidden;box-shadow:0 2px 5px #17303a24}
-#cal strong{font-size:17px;font-weight:700}#cal em{font-style:normal;max-width:100%;overflow:hidden;white-space:nowrap}
+#cal strong{font-size:17px;font-weight:700}#cal em{font-style:normal;max-width:100%;overflow:hidden;white-space:nowrap}#cal em:not(.k){font-size:var(--nf,1em)}
+@media(max-width:480px){main{padding-left:10px;padding-right:10px}#cal{gap:4px;margin-inline:-4px}}
+#cal .pick{outline:3px solid #1d6b48;outline-offset:1px;position:relative}#cal .pick::before{content:"";position:absolute;left:0;right:0;bottom:0;height:20px;background:#1d6b48}#cal .pick::after{content:"";position:absolute;left:50%;bottom:7px;width:5px;height:10px;margin-left:-3px;border:solid #fff;border-width:0 2.500px 2.500px 0;transform:rotate(45deg)}
+#mPick{width:100%;margin-top:12px;background:linear-gradient(#fff3e6,var(--peach) 60%,#ffc48b)}#cal .pick em:not(.k){visibility:hidden}
+#pk{position:fixed;z-index:2;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(440px,calc(100% - 20px));padding:14px;border-radius:28px;border:1px solid #fff;background:#f3f8f5f7;box-shadow:0 10px 34px #17303a66;gap:10px}#pk .tot{grid-template-columns:minmax(0,1fr) auto auto}#pk p b{font-weight:700}.picking main{padding-bottom:300px}
 #cal .k{font-weight:700;font-size:13px}#cal .ph{position:relative}#cal .ph strong{align-self:flex-start;padding-left:4px}@media(max-width:480px){#cal .ph strong{font-size:15px;line-height:21px;padding-left:2px}#cal u{font-size:9px}}
 #cal u{position:absolute;top:0;right:0;text-decoration:none;font-size:max(9px,.7em);font-weight:700;line-height:1;background:#a3163a;color:#fff;border-radius:0 14px 0 9px;padding:3px 4px 3px 3px}
 #cal .now{outline:3px solid var(--ink);outline-offset:1px}
@@ -86,13 +90,17 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:14px}legend{font-size:18px
 <p id="note" role="status" hidden></p>
 <header id="hero" class="card" data-v="jadual"><p id="hd"></p><h1 id="ht">Jadual shift</h1><p id="hs">Sedang buka jadual kau.</p><div id="bar" aria-hidden="true"></div><div id="ticks" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div></header>
 <section class="card"><div class="row nav"><button id="prev" aria-label="Bulan sebelum">&#8249;</button><h2 style="flex:1"><button id="mt" title="Kembali ke bulan ini"></button></h2><button id="next" aria-label="Bulan depan">&#8250;</button></div>
-<div data-v="jadual"><div id="cal"></div><div id="ph"></div></div></section>
-<details class="card" data-v="jadual" id="tray"><summary class="sum">Ubah banyak hari</summary><div><p class="fine" id="hint"></p><div class="row" id="chips"></div><div class="row"><button id="bPat">Tukar pusingan</button><button id="bCopy">Salin jadual</button></div></div></details>
+<div data-v="jadual"><button id="mPick">Tick hari untuk isi OT</button><div id="cal"></div><div id="ph"></div></div></section>
+<details class="card" data-v="jadual" id="tray"><summary class="sum">Tukar shift banyak hari</summary><div><p class="fine" id="hint"></p><div class="row" id="chips"></div><div class="row"><button id="bPat">Tukar pusingan</button><button id="bCopy">Salin jadual</button></div></div></details>
 <section class="card" data-v="gaji" hidden><div id="gaji"></div><button id="bRate"></button></section>
 <section class="card" data-v="gaji" id="otl" hidden></section>
 <section class="card" data-v="gaji" hidden><h3 id="st" style="margin-bottom:12px"></h3><div id="figs"></div><div id="bars"></div><p class="fine" id="payn"></p></section>
 </main>
 <nav id="dock" aria-label="Menu utama"><button id="vJ" aria-current="true"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3.5"/><path d="M8.5 3.5v4M15.500 3.500v4M4 10.500h16"/></svg>Jadual</button><button id="bOT"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Isi OT</button><button id="vG" aria-current="false"><svg viewBox="0 0 24 24"><rect x="3.500" y="6" width="17" height="13" rx="3.500"/><path d="M3.500 10.500h17M15 15h2"/></svg>Gaji</button><button id="bSet"><svg viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>Tetapan</button></nav>
+
+<form id="pk" hidden aria-label="Isi OT banyak hari"><p id="pkT" aria-live="polite"></p>
+<div class="tot"><label>OT setiap hari (jam)<input type="number" id="pkO" min="0" max="24" step="0.25" inputmode="decimal"></label><button type="button" id="pkX">Batal</button><button class="main" id="pkGo">Isi</button></div>
+<div id="pkQ" hidden><p id="pkW" style="margin-bottom:10px"></p><div class="row"><button type="button" id="pkSkip">Kekalkan OT lama</button><button type="button" id="pkAll">Ganti semua</button></div></div></form>
 
 <dialog id="dDay" aria-labelledby="dayT"><form id="fDay"><h2 id="dayT"></h2><div class="row" id="dayChips"></div>
 <div class="box"><label class="sw"><span><b>Kira sebagai cuti umum</b><small id="phN"></small></span><input type="checkbox" role="switch" id="dH"></label></div>
@@ -205,8 +213,8 @@ function draw(){kiraBawa();hero();const y=cur.getFullYear(),m=cur.getMonth(),n=n
   $('mt').textContent=B[m]+' '+y;
   const foc=document.activeElement?.dataset?.k;
   $('cal').innerHTML=[0,1,2,3,4,5,6].map(i=>`<span>${HS[i]}</span>`).join('')+'<span></span>'.repeat(pad)+Array.from({length:n},(_,i)=>{const k=mk(cur)+'-'+p2(i+1),r=get(k),t=r&&type(r.t);
-    return `<button data-k="${k}" ${ready?'':'disabled'} class="${k===tk?'now ':''}${isPH(k,r)?'ph':''}" style="${t?css(t):''}" aria-label="${esc(long(D(k))+(t?', '+t.n+(r.s?' '+r.s+' hingga '+r.e:''):', kosong')+(isPH(k,r)?', cuti umum '+esc(autoPH(k)):'')+(r?.n?', ada nota':''))}"><strong>${i+1}${r?.n?'*':''}</strong>${isPH(k,r)?'<u>PH</u>':''}${t?`<em class="k">${esc(t.k||t.n)}</em>`:''}${r?.ot?`<em>OT ${num(r.ot)}</em>`:t?.k?`<em>${esc(t.n)}</em>`:r?.s?`<em>${esc(r.s)}</em>`:''}</button>`}).join('');
-  if(foc)document.querySelector(`[data-k="${foc}"]`)?.focus({preventScroll:true});
+    return `<button data-k="${k}" ${ready?'':'disabled'} class="${k===tk?'now ':''}${isPH(k,r)?'ph ':''}${pick?.has(k)?'pick':''}" ${pick?`aria-pressed="${pick.has(k)}" `:''}style="${t?css(t):''}" aria-label="${esc(long(D(k))+(t?', '+t.n+(r.s?' '+r.s+' hingga '+r.e:''):', kosong')+(isPH(k,r)?', cuti umum '+esc(autoPH(k)):'')+(r?.n?', ada nota':''))}"><strong>${i+1}${r?.n?'*':''}</strong>${isPH(k,r)?'<u>PH</u>':''}${t?`<em class="k">${esc(t.k||t.n)}</em>`:''}${r?.ot?`<em>OT ${num(r.ot)}</em>`:t?.k?`<em>${esc(t.n)}</em>`:r?.s?`<em>${esc(r.s)}</em>`:''}</button>`}).join('');
+  muat();if(foc)document.querySelector(`#cal [data-k="${foc}"]`)?.focus({preventScroll:true});
   $('hint').textContent=brush?(brush==='x'?'Tekan tarikh untuk kembali ke jadual asal.':`Tekan tarikh untuk isi ${type(brush).n}. Tekan ${type(brush).n} sekali lagi bila siap.`):'Pilih shift di bawah, kemudian tekan setiap tarikh dalam kalendar.';
   $('chips').innerHTML=chips(types(),brush)+`<button data-t="x" aria-pressed="${brush==='x'}" class="chip" style="--c:#fff">Jadual asal</button>`;
   for(const b of['bPat','bCopy','bSet','bOT','bRate'])$(b).disabled=!ready;
@@ -225,11 +233,27 @@ function draw(){kiraBawa();hero();const y=cur.getFullYear(),m=cur.getMonth(),n=n
 const all=n=>Array.from({length:n},(_,i)=>[p2(i+1),get(mk(cur)+'-'+p2(i+1))]).filter(x=>x[1]);
 const chips=(l,sel)=>l.map(t=>`<button type="button" class="chip" data-t="${esc(t.id)}" aria-pressed="${t.id===sel}" style="${css(t)}">${esc(t.k?t.k+' '+t.n:t.n)}</button>`).join('');
 
+// Tick banyak hari, isi jam OT sekali. Setiap hari ikut kadarnya sendiri
+let pick=null;
+function pickMode(on){pick=on?new Set():null;brush=null;$('tray').open=false;$('pk').hidden=!on;$('dock').hidden=on;$('mPick').hidden=on;$('tray').hidden=on||view!=='jadual';document.body.classList.toggle('picking',on);pkUI();draw()}
+const denganOT=(k,ot)=>{const{l,m,...r}=get(k)||{};return{...r,ot}};
+function pkUI(){if(!pick)return;$('pkQ').hidden=true;const n=pick.size,o=N($('pkO').value,24),ks=[...pick].filter(k=>get(k)),t=ks.reduce((a,k)=>a+otPay(k,denganOT(k,o)),0);
+  $('pkT').innerHTML=n?`<b>${n} hari dipilih</b>${o&&t?', bayaran OT '+rm(t):''}`:'<b>Tick hari dalam kalendar</b>, kemudian tulis jam OT.';$('pkGo').disabled=!n||!o}
+function pkIsi(ks){const o=N($('pkO').value,24),ch={};for(const k of ks)ch[k]=denganOT(k,o);const n=ks.length;pickMode(false);if(n)change(ch,`OT ${num(o)} jam diisi pada ${n} hari.`);else toast('Tiada hari diubah.')}
+$('mPick').onclick=()=>pickMode(true);$('pkX').onclick=()=>pickMode(false);$('pkO').oninput=pkUI;
+const pkAda=()=>[...pick].filter(k=>get(k)?.ot).sort();
+$('pk').onsubmit=e=>{e.preventDefault();if($('pkGo').disabled)return;const a=pkAda();if(!a.length)return pkIsi([...pick]);
+  $('pkW').textContent=`${a.length} hari dah ada OT: ${a.slice(0,6).map(k=>pend(k)+' ('+num(get(k).ot)+' jam)').join(', ')}${a.length>6?' dan lain-lain':''}.`;$('pkQ').hidden=false;$('pkSkip').focus()};
+$('pkSkip').onclick=()=>{const a=pkAda();pkIsi([...pick].filter(k=>!a.includes(k)))};$('pkAll').onclick=()=>pkIsi([...pick]);
+// Kecilkan nama shift sampai muat, ikut saiz tulisan phone
+function muat(){const c=$('cal');c.style.removeProperty('--nf');let x=1;for(const e of c.querySelectorAll('em:not(.k)'))x=Math.max(x,e.scrollWidth/(e.parentNode.clientWidth-3));if(x>1)c.style.setProperty('--nf',(1/x).toFixed(3)+'em')}
+addEventListener('resize',muat);document.fonts?.ready.then(muat);
 let view='jadual';
 function show(v){view=v;document.querySelectorAll('[data-v]').forEach(e=>e.hidden=e.dataset.v!==v);$('vJ').setAttribute('aria-current',v==='jadual');$('vG').setAttribute('aria-current',v==='gaji')}
 $('vJ').onclick=()=>{show('jadual');scrollTo(0,0)};$('vG').onclick=()=>{show('gaji');scrollTo(0,0)};
 {let g='';for(let i=0;i<190;i++){const x=(i*61.8)%404,y=652+(i*37)%150;if(x>185&&x<310)continue;const h=9+(i*7)%15;g+=`M${x} ${y}q${(i%5)-2} ${-h/2} ${(i%7)-3} ${-h}`}$('gr').setAttribute('d',g)}
 $('cal').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k||!ready)return;
+  if(pick){if(!get(k))return toast('Hari ini tiada shift. Isi shift dulu.');pick.has(k)?pick.delete(k):pick.add(k);pkUI();draw();return}
   if(!brush)return openDay(k);const o=brush==='x'?mine(k):get(k);
   if(brush==='x'){if(o)change({[k]:null},D(k).getDate()+' '+B[D(k).getMonth()]+' ikut jadual asal.');return}
   if(o?.t===brush)return;const r=make(brush);if(o){r.n=o.n||'';if(o.ot)r.ot=o.ot;if(o.m)r.m=o.m;if(o.l)r.l=o.l;if(o.p!=null)r.p=o.p}
@@ -312,12 +336,12 @@ function readData(tx){const o=JSON.parse(tx);if(o.app!=='jadual-shift'||!o.month
 $('fMove').onsubmit=e=>{e.preventDefault();let o;try{o=readData($('mIn').value.trim())}catch(x){$('movErr').textContent='Data ini tak lengkap atau bukan dari app ini. Salin semula dan cuba lagi.';return}
   if(o.ty.some(t=>!t.x))cfg={types:o.ty,pay:o.pay};push('tetapan');const n=Object.keys(o.days).length;$('dMove').close();if(n)change(o.days,n+' hari dimasukkan.');else{draw();toast('Tetapan dimasukkan.')}};
 // Butang Back telefon
-window.tutup=()=>{const d=document.querySelector('dialog[open]');if(d)d.close();else if(view!=='jadual'){show('jadual');return true}return!!d};
+window.tutup=()=>{const d=document.querySelector('dialog[open]');if(d)d.close();else if(pick){pickMode(false);return true}else if(view!=='jadual'){show('jadual');return true}return!!d};
 
 // Kekalkan borang yang sedang diisi bila versi baru dimuatkan
 const F=['dS','dE','dB','dO','dN','pS','pW','sG','sA','sR','sE','sP',...[...'norp'].flatMap(x=>['rh'+x,'ra'+x,'rb'+x])];let held=null;
-window.claude?.hot?.snapshot?.(()=>({cur:key(cur),brush,day,dayT,seq,draft,po:$('pO').checked,ln,own,dH:$('dH').checked,view,open:document.querySelector('dialog[open]')?.id,f:F.map(i=>$(i).value)}));
-function resume(){const s=held;held=null;if(!s?.f)return;cur=D(s.cur);brush=s.brush;show(s.view||'jadual');draw();if(!s.open)return;
+window.claude?.hot?.snapshot?.(()=>({cur:key(cur),brush,day,dayT,seq,draft,po:$('pO').checked,ln,own,dH:$('dH').checked,view,pick:pick&&[...pick],pkO:$('pkO').value,open:document.querySelector('dialog[open]')?.id,f:F.map(i=>$(i).value)}));
+function resume(){const s=held;held=null;if(!s?.f)return;cur=D(s.cur);brush=s.brush;show(s.view||'jadual');draw();if(s.pick){pickMode(true);$('pkO').value=s.pkO;s.pick.forEach(k=>pick.add(k));pkUI();draw()}if(!s.open)return;
   if(s.open==='dDay'&&s.day)openDay(s.day);if(s.open==='dPat')openPat();if(s.open==='dSet')$('bSet').click();
   dayT=s.dayT;seq=s.seq||[];draft=s.draft||[];F.forEach((i,n)=>$(i).value=s.f[n]);$('pO').checked=s.po;$('dH').checked=!!s.dH;ln=s.ln||[];own=!!s.own;if(day)dayUI();patUI();setUI();$('lA').hidden=$('sG').value==='jam'}
 function start(s){held=s?.f?s:null;draw();connect()}
