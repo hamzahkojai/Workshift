@@ -49,8 +49,8 @@ main{max-width:760px;margin:auto;padding:18px 14px calc(120px + env(safe-area-in
 details>.sum{display:flex;align-items:center;justify-content:space-between;list-style:none}.sum::-webkit-details-marker{display:none}.sum::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}[open]>.sum::after{transform:rotate(225deg)}
 details>div{margin-top:12px;display:grid;gap:12px}
 #gaji strong{display:block;font-size:clamp(38px,12vw,56px);line-height:1.1;margin:2px 0 12px;white-space:nowrap}
-#gaji div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}#gaji b{font-weight:600;white-space:nowrap}#bRate{margin-top:12px}
-#otl button{width:100%;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none;padding:9px 0;display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:6px;text-align:left;align-items:center;font-weight:500}#otl h3{margin-bottom:8px}
+#gaji div,#tpI div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}#gaji b,#tpI b{font-weight:600;white-space:nowrap}#bRate,#bTem{margin-top:12px}#tpI div:first-child{border:0;padding-top:0}#tpI .fine{padding-top:6px}
+#otl button{width:100%;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none;padding:9px 0;display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:6px;text-align:left;align-items:center;font-weight:500}#otl h3{margin-bottom:8px}
 #otl i{font-style:normal;background:linear-gradient(#fff9,#fff0 60%),var(--peach);border-radius:99px;padding:5px 12px;font-weight:600}
 #figs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}#figs strong{display:block;font-size:28px;line-height:1.1}#figs span{font-size:14px;color:var(--soft)}
 .br{display:grid;grid-template-columns:88px minmax(0,1fr) 28px;gap:10px;align-items:center;margin:8px 0;font-size:15px}.br span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -92,6 +92,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:14px}legend{font-size:18px
 <section class="card"><div class="row nav"><button id="prev" aria-label="Bulan sebelum">&#8249;</button><h2 style="flex:1"><button id="mt" title="Kembali ke bulan ini"></button></h2><button id="next" aria-label="Bulan depan">&#8250;</button></div>
 <div data-v="jadual"><button id="mPick">Tick hari untuk isi OT</button><div id="cal"></div><div id="ph"></div></div></section>
 <details class="card" data-v="jadual" id="tray"><summary class="sum">Tukar shift banyak hari</summary><div><p class="fine" id="hint"></p><div class="row" id="chips"></div><div class="row"><button id="bPat">Tukar pusingan</button><button id="bCopy">Salin jadual</button></div></div></details>
+<section class="card" data-v="gaji" hidden><div id="tpI"></div><button id="bTem">Ubah tarikh</button></section>
 <section class="card" data-v="gaji" hidden><div id="gaji"></div><button id="bRate"></button></section>
 <section class="card" data-v="gaji" id="otl" hidden></section>
 <section class="card" data-v="gaji" hidden><h3 id="st" style="margin-bottom:12px"></h3><div id="figs"></div><div id="bars"></div><p class="fine" id="payn"></p></section>
@@ -109,6 +110,12 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:14px}legend{font-size:18px
 <details id="dayW"><summary class="sum"><span id="dayWs"></span></summary><div><div class="g2"><label>Mula<input type="time" id="dS"></label><label>Habis<input type="time" id="dE"></label></div><label>Rehat (minit)<input type="number" id="dB" min="0" max="600" inputmode="numeric"></label></div></details>
 <label>Nota<textarea id="dN" rows="2" maxlength="300"></textarea></label><p class="err" id="dayErr" role="alert"></p>
 <div class="row end"><button type="button" id="dayDel">Jadual asal</button><button type="button" data-x>Tutup</button><button class="main">Simpan</button></div></form></dialog>
+
+<dialog id="dTem" aria-labelledby="temT"><form id="fTem"><h2 id="temT"></h2>
+<div class="g2"><label>Hari buka<input type="date" id="tS"></label><label>Hari tutup<input type="date" id="tE"></label></div>
+<label>Gaji masuk<input type="date" id="tG"></label><p class="fine">Biasanya 27hb. Kalau jatuh hari Sabtu, Ahad atau cuti umum, app awalkan ke hari bekerja sebelumnya. Kau boleh ubah.</p>
+<p class="fine">Tempoh seterusnya bermula sehari selepas hari tutup ini.</p>
+<p class="err" id="temErr" role="alert"></p><div class="row end"><button type="button" id="temDel">Ikut anggaran</button><button type="button" data-x>Tutup</button><button class="main">Simpan</button></div></form></dialog>
 
 <dialog id="dPat" aria-labelledby="patT"><form id="fPat"><h2 id="patT">Tukar pusingan</h2><p class="fine">Guna bila kau tukar group atau jadual baru keluar. Pilih contoh, atau tekan shift satu per satu ikut turutan hari.</p>
 <div class="row" id="pre"></div><div class="row" id="patAdd"></div>
@@ -145,7 +152,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const H=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'],HS=['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'];
 const B=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
 const P=['#a8cdfa','#cdbcf6','#ffd09a','#b4e4bf','#f9b9c4','#a5e3e0','#f7e38f','#dcc3ab'];
-const DEF={types:[{id:'7a',k:'7A',n:'Siang',s:'07:00',e:'19:00',b:0,c:0},{id:'7p',k:'7P',n:'Malam',s:'19:00',e:'07:00',b:0,c:1},{id:'a',k:'A',n:'Pendek',s:'07:00',e:'15:00',b:0,c:2}],pay:[]};
+const DEF={types:[{id:'7a',k:'7A',n:'Siang',s:'07:00',e:'19:00',b:0,c:0},{id:'7p',k:'7P',n:'Malam',s:'19:00',e:'07:00',b:0,c:1},{id:'a',k:'A',n:'Pendek',s:'07:00',e:'15:00',b:0,c:2}],pay:[],tempoh:{}};
 const PAY={mode:'bulan',asas:0,rate:0,t:{n:[8,1.5,1.5],o:[8,1.5,1.5],r:[8,2,2],p:[8,2,3]},el:0,po:0},KN={n:'hari biasa',o:'hari Off',r:'hari Rehat',p:'cuti umum'};
 const FIX=[{id:'off',k:'O',n:'Off',c:3},{id:'r',k:'R',n:'Rehat',c:4},{id:'cuti',n:'Cuti',c:5},{id:'mc',n:'MC',c:6}];
 // Jadual asal Group C: hari pertama pusingan ialah 1 Jun 2026
@@ -157,16 +164,34 @@ const min=t=>{const[a,b]=t.split(':').map(Number);return a*60+b},num=n=>String(M
 const long=d=>H[d.getDay()]+', '+d.getDate()+' '+B[d.getMonth()];
 let months={},cfg=structuredClone(DEF),ready=false,col=null,cur=new Date(),brush=null,undo=[],day=null,dayT=null,seq=[],draft=[],tt,problem='';
 cur=new Date(cur.getFullYear(),cur.getMonth(),1);
+let gp=null; // tempoh gaji yang dipaparkan
 const types=()=>[...cfg.types.filter(t=>!t.x),...FIX],type=id=>cfg.types.find(t=>t.id===id)||FIX.find(t=>t.id===id)||{id,n:'Shift',c:5};
 const css=t=>`--c:${P[t.c]||P[5]}`;
 const mine=k=>months[k.slice(0,7)]?.[k.slice(8)];
 const base=k=>k>=FROM&&k<=TO?make(CYC[Math.round((D(k)-D(FROM))/864e5)%13]):undefined,get=k=>mine(k)||base(k);
 const span=r=>{const l=min(r.e)-min(r.s);return l>0?l:l+1440},work=r=>r.s?Math.max(0,span(r)-(r.b||0))/60:0;
 // Kadar disimpan ikut bulan mula, supaya naik gaji tak ubah bulan lama
+// Tempoh gaji: nama bulan -> {s: buka, e: tutup, g: gaji masuk}. Yang belum diisi dianggar daripada tempoh terdekat
+const TEMPOH={'2026-11':{s:'2026-11-08',e:'2026-12-04'}};
+const addM=(m,n)=>{const d=D(m);return mk(new Date(d.getFullYear(),d.getMonth()+n,1))},beza=(a,b)=>(+a.slice(0,4)-b.slice(0,4))*12+(+a.slice(5,7)-b.slice(5,7));
+const hariB=(m,d)=>{const x=D(m);return m+'-'+p2(Math.min(d,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()))},geser=(k,n)=>key(plus(D(k),n));
+let tc={};
+const diisi=m=>cfg.tempoh[m]||TEMPOH[m];
+function tempoh(m){if(tc[m])return tc[m];const t=diisi(m);if(t)return tc[m]={s:t.s,e:t.e,g:t.g,ada:true};
+  const ks=[...new Set([...Object.keys(TEMPOH),...Object.keys(cfg.tempoh)])].sort(),p=ks.filter(x=>x<m).pop();let a,z;
+  if(p){const q=diisi(p),nx=diisi(addM(m,1));a=geser(tempoh(addM(m,-1)).e,1);z=nx?geser(nx.s,-1):hariB(addM(q.e.slice(0,7),beza(m,p)),+q.e.slice(8));if(z<=a)z=geser(a,27)}
+  else{const f=ks[0],q=diisi(f);z=geser(tempoh(addM(m,1)).s,-1);a=hariB(addM(q.s.slice(0,7),beza(m,f)),+q.s.slice(8));if(a>=z)a=geser(z,-27)}
+  return tc[m]={s:a,e:z}}
+const tempohHari=k=>[-1,0,-2,1].map(n=>addM(k.slice(0,7),n)).find(m=>{const t=tempoh(m);return t.s<=k&&k<=t.e})||k.slice(0,7);
+// Gaji masuk 27hb selepas tempoh tutup. Sabtu, Ahad atau cuti umum: awal ke hari bekerja sebelumnya
+function gajiMasuk(e){let k=e.slice(0,7)+'-27';if(k<=e)k=addM(k.slice(0,7),1)+'-27';while(PH[k]||[0,6].includes(D(k).getDay()))k=geser(k,-1);return k}
 const payOf=m=>{const l=[...cfg.pay].sort((a,b)=>a.from<b.from?-1:1);return l.filter(x=>x.from<=m).pop()||l[0]||PAY};
+const payHari=k=>payOf(tempohHari(k));
 const N=(x,m)=>Math.min(m,Math.max(0,+x||0)),cents=x=>Math.round(x*100+1e-7)/100;
 // Kadar: [jam pertama, kadar, kadar selepas itu]. Versi 1.0 simpan satu kadar sahaja dalam p.m
 const normPay=p=>({from:p.from,mode:p.mode==='jam'?'jam':'bulan',asas:N(p.asas,1e7),rate:N(p.rate,1e5),t:Object.fromEntries([...'norp'].map(q=>{const a=p.t?.[q],m=N(p.m?.[q],10);return[q,Array.isArray(a)?[N(a[0],24),N(a[1],10),N(a[2],10)]:m&&!(q==='p'&&m===3)?[8,m,m]:PAY.t[q]]})),el:N(p.el,1e7),po:N(p.po,1e7)});
+const TK=k=>typeof k==='string'&&/^20\d\d-\d\d-\d\d$/.test(k)&&key(D(k))===k;
+const normT=o=>Object.fromEntries(Object.entries(o||{}).filter(([m,t])=>/^20\d\d-(0[1-9]|1[0-2])$/.test(m)&&TK(t?.s)&&TK(t.e)&&t.s<=t.e).map(([m,t])=>[m,{s:t.s,e:t.e,...(TK(t.g)?{g:t.g}:{})}]));
 // Cuti umum yang jatuh pada hari Rehat dibawa ke hari kerja seterusnya
 let bawa={},dari={};
 const asal=k=>{const r=mine(k);return r&&r.t!=='cuti'&&r.t!=='mc'?r:base(k)};
@@ -174,9 +199,9 @@ function kiraBawa(){bawa={};dari={};for(const k of Object.keys(PH).sort())if(asa
 const pend=k=>+k.slice(8)+' '+B[+k.slice(5,7)-1].slice(0,3);
 const autoPH=k=>PH[k]||(bawa[k]?PH[bawa[k]]+', dibawa dari '+pend(bawa[k]):''),isPH=(k,r)=>r?.p!=null?!!r.p:!!autoPH(k);
 const kind=(k,r)=>isPH(k,r)?'p':r?.t==='r'?'r':r?.t==='off'?'o':'n';
-const split=(k,r,ot)=>{const[h,a,b]=payOf(k.slice(0,7)).t[kind(k,r)];return!ot?[]:ot<=h||a===b?[[ot,a]]:h?[[h,a],[cents(ot-h),b]]:[[ot,b]]};
+const split=(k,r,ot)=>{const[h,a,b]=payHari(k).t[kind(k,r)];return!ot?[]:ot<=h||a===b?[[ot,a]]:h?[[h,a],[cents(ot-h),b]]:[[ot,b]]};
 const lines=(k,r)=>r.l||(r.m&&r.ot?[[r.ot,r.m]]:split(k,r,r.ot));
-const bayar=(l,rate)=>l.reduce((a,[h,x])=>a+cents(h*rate*x),0),otPay=(k,r)=>bayar(lines(k,r),payOf(k.slice(0,7)).rate),rm=n=>(n<0?'-':'')+'RM '+Math.abs(n).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const bayar=(l,rate)=>l.reduce((a,[h,x])=>a+cents(h*rate*x),0),otPay=(k,r)=>bayar(lines(k,r),payHari(k).rate),rm=n=>(n<0?'-':'')+'RM '+Math.abs(n).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
 const make=id=>{const t=type(id);return t.s?{t:id,s:t.s,e:t.e,b:t.b,ot:0,n:''}:{t:id,n:''}};
 
 // Simpanan: satu dokumen sebulan, satu tulisan pada satu masa bagi setiap dokumen
@@ -209,23 +234,26 @@ function hero(){const n=new Date(),t0=plus(n,0),at=n.getHours()*60+n.getMinutes(
   $('ht').textContent=h;$('hs').textContent=s;
   const bl=[];for(const i of[-1,0]){const r=get(key(plus(t0,i)));if(r?.s){const a=i*1440+min(r.s),z=a+span(r),x=Math.max(0,a),y=Math.min(1440,z);if(y>x)bl.push(`<i style="${css(type(r.t))};left:${x/14.4}%;width:${(y-x)/14.4}%"></i>`)}}
   $('bar').innerHTML=bl.join('')+`<b style="left:${at/14.4}%"></b>`}
-function draw(){kiraBawa();hero();const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),pad=cur.getDay(),tk=key(new Date());
-  $('mt').textContent=B[m]+' '+y;
+function draw(){tc={};kiraBawa();hero();gp||=tempohHari(key(new Date()));const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),pad=cur.getDay(),tk=key(new Date());
+  $('mt').textContent=view==='gaji'?B[+gp.slice(5)-1]+' '+gp.slice(0,4):B[m]+' '+y;
   const foc=document.activeElement?.dataset?.k;
   $('cal').innerHTML=[0,1,2,3,4,5,6].map(i=>`<span>${HS[i]}</span>`).join('')+'<span></span>'.repeat(pad)+Array.from({length:n},(_,i)=>{const k=mk(cur)+'-'+p2(i+1),r=get(k),t=r&&type(r.t);
     return `<button data-k="${k}" ${ready?'':'disabled'} class="${k===tk?'now ':''}${isPH(k,r)?'ph ':''}${pick?.has(k)?'pick':''}" ${pick?`aria-pressed="${pick.has(k)}" `:''}style="${t?css(t):''}" aria-label="${esc(long(D(k))+(t?', '+t.n+(r.s?' '+r.s+' hingga '+r.e:''):', kosong')+(isPH(k,r)?', cuti umum '+esc(autoPH(k)):'')+(r?.n?', ada nota':''))}"><strong>${i+1}${r?.n?'*':''}</strong>${isPH(k,r)?'<u>PH</u>':''}${t?`<em class="k">${esc(t.k||t.n)}</em>`:''}${r?.ot?`<em>OT ${num(r.ot)}</em>`:t?.k?`<em>${esc(t.n)}</em>`:r?.s?`<em>${esc(r.s)}</em>`:''}</button>`}).join('');
   muat();if(foc)document.querySelector(`#cal [data-k="${foc}"]`)?.focus({preventScroll:true});
   $('hint').textContent=brush?(brush==='x'?'Tekan tarikh untuk kembali ke jadual asal.':`Tekan tarikh untuk isi ${type(brush).n}. Tekan ${type(brush).n} sekali lagi bila siap.`):'Pilih shift di bawah, kemudian tekan setiap tarikh dalam kalendar.';
   $('chips').innerHTML=chips(types(),brush)+`<button data-t="x" aria-pressed="${brush==='x'}" class="chip" style="--c:#fff">Jadual asal</button>`;
-  for(const b of['bPat','bCopy','bSet','bOT','bRate'])$(b).disabled=!ready;
-  const ds=all(n),cnt={};let h=0,bi=0,ot=0,w=0,hp=0,op=0;const ps=[...Object.keys(PH),...Object.keys(bawa)].filter(k=>k.startsWith(mk(cur))).sort(),py=payOf(mk(cur)),ol=[];
+  for(const b of['bTem','bPat','bCopy','bSet','bOT','bRate'])$(b).disabled=!ready;
+  const tp=tempoh(gp),ds=[],cnt={},gb=B[+gp.slice(5)-1];for(let k=tp.s;k<=tp.e;k=geser(k,1)){const x=get(k);if(x)ds.push([k,x])}
+  let h=0,bi=0,ot=0,w=0,hp=0,op=0;const ps=[...Object.keys(PH),...Object.keys(bawa)].filter(k=>k.startsWith(mk(cur))).sort(),py=payOf(gp),ol=[];
   $('ph').innerHTML=ps.map(k=>`<p><b>${+k.slice(8)} ${B[m]}</b> ${esc(autoPH(k))}${dari[k]?`. Hari Rehat, jadi dibawa ke ${pend(dari[k])}`:''}</p>`).join('');
-  for(const[d,r]of ds){const k=mk(cur)+'-'+d;cnt[r.t]=(cnt[r.t]||0)+1;const j=work(r);if(r.s){w++;if(isPH(k,r))hp++}h+=Math.max(j,r.ot||0);bi+=Math.max(0,j-(r.ot||0));if(r.ot){ot+=r.ot;op+=otPay(k,r);ol.push([k,r])}else if(r.s&&isPH(k,r)&&k<=tk)ol.push([k,null])}
+  for(const[k,r]of ds){cnt[r.t]=(cnt[r.t]||0)+1;const j=work(r);if(r.s){w++;if(isPH(k,r))hp++}h+=Math.max(j,r.ot||0);bi+=Math.max(0,j-(r.ot||0));if(r.ot){ot+=r.ot;op+=otPay(k,r);ol.push([k,r])}else if(r.s&&isPH(k,r)&&k<=tk)ol.push([k,null])}
   const asas=py.mode==='jam'?bi*py.rate:py.asas,tot=asas+op+py.el-py.po,set=py.rate||py.asas;
-  $('st').textContent='Ringkasan '+B[m];
-  $('gaji').innerHTML=set?`<p>Anggaran gaji ${B[m]}</p><strong>${rm(tot)}</strong>`+[[py.mode==='jam'?`${num(bi)} jam biasa x ${rm(py.rate)}`:'Gaji asas',asas],[`OT ${num(ot)} jam`,op],...(py.el?[['Elaun',py.el]]:[]),...(py.po?[['Potongan',-py.po]]:[])].map(([a,b])=>`<div><span>${a}</span><b>${rm(b)}</b></div>`).join(''):'<p>Isi gaji dan kadar OT dulu, baru app boleh kira gaji bulan ini.</p>';
+  $('st').textContent='Ringkasan tempoh '+gb;
+  $('gaji').innerHTML=set?`<p>Anggaran gaji ${gb}</p><strong>${rm(tot)}</strong>`+[[py.mode==='jam'?`${num(bi)} jam biasa x ${rm(py.rate)}`:'Gaji asas',asas],[`OT ${num(ot)} jam`,op],...(py.el?[['Elaun',py.el]]:[]),...(py.po?[['Potongan',-py.po]]:[])].map(([a,b])=>`<div><span>${a}</span><b>${rm(b)}</b></div>`).join(''):'<p>Isi gaji dan kadar OT dulu, baru app boleh kira gaji bulan ini.</p>';
+  const gm=tp.g||gajiMasuk(tp.e),gap=Math.round((D(tp.s)-D(tempoh(addM(gp,-1)).e))/864e5)-1;
+  $('tpI').innerHTML=`<div><span>Tempoh kerja</span><b>${pend(tp.s)} hingga ${pend(tp.e)}</b></div><div><span>Gaji masuk</span><b>${H[D(gm).getDay()]}, ${pend(gm)} ${gm.slice(0,4)}</b></div>`+(tp.ada?'':'<p class="fine">Tarikh ini anggaran. Betulkan bila kau dah tahu tarikh tutup.</p>')+(gap>0?`<p class="fine">${gap} hari sebelum ${pend(tp.s)} tiada dalam mana-mana tempoh gaji.</p>`:'');
   $('bRate').textContent=set?'Ubah gaji dan kadar':'Isi gaji dan kadar';
-  $('otl').innerHTML=ol.length?'<h3>OT ikut hari</h3>'+ol.map(([k,r])=>`<button data-k="${k}"><span>${HS[D(k).getDay()]} ${+k.slice(8)}</span>${r?`<span>${lines(k,r).map(([a,x])=>num(a)+' jam x '+num(x)).join('<br>')}</span><b>${py.rate?rm(otPay(k,r)):''}</b>`:'<span>Cuti umum, belum isi OT</span><i>Isi</i>'}</button>`).join(''):'<p class="fine">Belum ada OT bulan ini.</p>';
+  $('otl').innerHTML=ol.length?'<h3>OT ikut hari</h3>'+ol.map(([k,r])=>`<button data-k="${k}"><span>${HS[D(k).getDay()]} ${pend(k)}</span>${r?`<span>${lines(k,r).map(([a,x])=>num(a)+' jam x '+num(x)).join('<br>')}</span><b>${py.rate?rm(otPay(k,r)):''}</b>`:'<span>Cuti umum, belum isi OT</span><i>Isi</i>'}</button>`).join(''):'<p class="fine">Belum ada OT dalam tempoh ini.</p>';
   $('figs').innerHTML=[[num(h),'jam kerja, termasuk OT'],[num(ot),'jam OT'],[w,'shift'],[hp,'shift pada cuti umum']].map(([a,b])=>`<div><strong>${a}</strong><span>${b}</span></div>`).join('');
   const mx=Math.max(1,...Object.values(cnt));
   $('bars').innerHTML=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([id,c])=>`<div class="br"><span>${esc((type(id).k?type(id).k+' ':'')+type(id).n)}</span><i style="${css(type(id))};width:${c/mx*100}%"></i><b>${c}</b></div>`).join('');
@@ -250,7 +278,7 @@ function muat(){const c=$('cal');c.style.removeProperty('--nf');let x=1;for(cons
 addEventListener('resize',muat);document.fonts?.ready.then(muat);
 let view='jadual';
 function show(v){view=v;document.querySelectorAll('[data-v]').forEach(e=>e.hidden=e.dataset.v!==v);$('vJ').setAttribute('aria-current',v==='jadual');$('vG').setAttribute('aria-current',v==='gaji')}
-$('vJ').onclick=()=>{show('jadual');scrollTo(0,0)};$('vG').onclick=()=>{show('gaji');scrollTo(0,0)};
+$('vJ').onclick=()=>{show('jadual');draw();scrollTo(0,0)};$('vG').onclick=()=>{show('gaji');draw();scrollTo(0,0)};
 {let g='';for(let i=0;i<190;i++){const x=(i*61.8)%404,y=652+(i*37)%150;if(x>185&&x<310)continue;const h=9+(i*7)%15;g+=`M${x} ${y}q${(i%5)-2} ${-h/2} ${(i%7)-3} ${-h}`}$('gr').setAttribute('d',g)}
 $('cal').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k||!ready)return;
   if(pick){if(!get(k))return toast('Hari ini tiada shift. Isi shift dulu.');pick.has(k)?pick.delete(k):pick.add(k);pkUI();draw();return}
@@ -260,8 +288,8 @@ $('cal').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k||!rea
   change({[k]:r},`${type(brush).n} pada ${D(k).getDate()} ${B[D(k).getMonth()]}.`)};
 $('chips').onclick=e=>{const t=e.target.closest('[data-t]')?.dataset.t;if(t){brush=brush===t?null:t;draw();document.querySelector(`#chips [data-t="${t}"]`)?.focus()}};
 $('tray').ontoggle=()=>{if(!$('tray').open&&brush){brush=null;draw()}};
-const go=n=>{cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);draw()};
-$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('mt').onclick=()=>{const n=new Date();cur=new Date(n.getFullYear(),n.getMonth(),1);draw()};
+const go=n=>{if(view==='gaji'){gp=addM(gp,n);return draw()}cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);draw()};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('mt').onclick=()=>{const n=new Date();gp=tempohHari(key(n));cur=new Date(n.getFullYear(),n.getMonth(),1);draw()};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 
 let ln=[],own=false; // baris OT [jam, kadar]; own = pengguna ubah sendiri
@@ -270,7 +298,7 @@ const jamShift=()=>!fixed()&&$('dS').value&&$('dE').value?cents(work({s:$('dS').
 function dayUI(){$('dayChips').innerHTML=chips([...types(),...(dayT&&!types().some(t=>t.id===dayT)?[type(dayT)]:[])],dayT);$('dayW').hidden=fixed();resplit()}
 function resplit(){if(!own)ln=split(day,formRec(),N($('dO').value,24));lnUI()}
 function lnUI(){$('otR').innerHTML=ln.length?'<div class="ln h"><span>Jam</span><span></span><span>Kadar (kali)</span></div>'+ln.map(([h,x],i)=>`<div class="ln" data-i="${i}"><input id="lh${i}" type="number" min="0" max="24" step="0.25" inputmode="decimal" aria-label="Jam OT baris ${i+1}" value="${h||''}"><span>x</span><input id="lx${i}" type="number" min="0" max="10" step="0.05" inputmode="decimal" aria-label="Kadar OT baris ${i+1}" value="${x||''}"><b></b><button type="button" aria-label="Buang baris ${i+1}">&#215;</button></div>`).join(''):'';lnSum()}
-function lnSum(){const p=payOf(day.slice(0,7)),j=jamShift(),t=ln.reduce((a,l)=>a+l[0],0);
+function lnSum(){const p=payHari(day),j=jamShift(),t=ln.reduce((a,l)=>a+l[0],0);
   document.querySelectorAll('#otR .ln:not(.h) b').forEach((b,i)=>b.textContent=p.rate?rm(cents(ln[i][0]*p.rate*ln[i][1])):'');
   $('dP').textContent=!t?'':p.rate?'Jumlah '+rm(bayar(ln,p.rate)):'Isi gaji sejam dalam Tetapan untuk lihat bayaran OT.';
   $('dAll').hidden=!j;$('dAll').textContent=`Semua ${num(j)} jam`;$('dayWs').textContent=`Waktu shift ${$('dS').value} hingga ${$('dE').value}`;
@@ -288,7 +316,7 @@ $('fDay').onsubmit=e=>{e.preventDefault();const er=m=>$('dayErr').textContent=m;
   const l=ln.filter(x=>x[0]>0),ot=cents(l.reduce((a,x)=>a+x[0],0));if(l.some(x=>!x[1]))return er('Isi kadar untuk setiap baris OT.');if(ot>24)return er('Jumlah OT tak boleh lebih 24 jam sehari.');
   let r={t:dayT,n:$('dN').value.trim(),ot};if($('dH').checked!==!!autoPH(day))r.p=+$('dH').checked;if(ot&&JSON.stringify(l)!==JSON.stringify(split(day,r,ot)))r.l=l;
   if(!$('dayW').hidden){r={...r,s:$('dS').value,e:$('dE').value,b:+$('dB').value||0};if(!r.s||!r.e)return er('Isi waktu mula dan habis.');if(r.b>=span(r))return er('Waktu rehat lebih panjang daripada shift.')}
-  $('dDay').close();change({[day]:r},r.ot&&payOf(day.slice(0,7)).rate?'Disimpan. OT '+rm(otPay(day,r))+'.':'Disimpan.')};
+  $('dDay').close();change({[day]:r},r.ot&&payHari(day).rate?'Disimpan. OT '+rm(otPay(day,r))+'.':'Disimpan.')};
 
 function plan(){const s=$('pS').value,w=Math.min(52,Math.max(0,Math.floor(+$('pW').value)||0)),o={};if(!s||!seq.length)return o;
   for(let i=0;i<w*7;i++){const k=key(plus(D(s),i)),r=mine(k);if(r&&(!$('pO').checked||r.t==='cuti'||r.t==='mc'))continue;o[k]=make(seq[i%seq.length])}return o}
@@ -308,7 +336,21 @@ for(const i of['pS','pW','pO'])$(i).oninput=patUI;
 $('fPat').onsubmit=e=>{e.preventDefault();const o=plan(),n=Object.keys(o).length;if(!n)return;$('dPat').close();cur=D($('pS').value.slice(0,7));change(o,n+' hari dah diisi.')};
 
 function setUI(){$('types').innerHTML=draft.map((t,i)=>t.x?'':`<div class="ty" data-i="${i}"><button type="button" class="chip" data-a="c" style="${css(t)}" aria-label="Tukar warna ${esc(t.n)}">&nbsp;</button><input id="ty-n-${i}" data-f="n" maxlength="14" aria-label="Nama shift" value="${esc(t.n)}"><button type="button" data-a="x" aria-label="Buang ${esc(t.n)}">&#215;</button><div class="g3"><label>Mula<input id="ty-s-${i}" type="time" data-f="s" value="${esc(t.s)}"></label><label>Habis<input id="ty-e-${i}" type="time" data-f="e" value="${esc(t.e)}"></label><label>Rehat (min)<input id="ty-b-${i}" type="number" min="0" max="600" inputmode="numeric" data-f="b" value="${esc(t.b)}"></label></div></div>`).join('')}
-$('bSet').onclick=()=>{draft=structuredClone(cfg.types);const p=payOf(mk(cur));$('payF').textContent=`Dipakai mulai ${B[cur.getMonth()]} ${cur.getFullYear()}. Bulan sebelum itu kekal ikut kadar lama kalau dah diisi.`;$('sG').value=p.mode;$('sA').value=p.asas||'';$('sR').value=p.rate||'';for(const x of'norp')['rh','ra','rb'].forEach((q,i)=>$(q+x).value=p.t[x][i]);$('sE').value=p.el||'';$('sP').value=p.po||'';$('lA').hidden=p.mode==='jam';$('setErr').textContent='';setUI();$('dSet').showModal()};
+$('bSet').onclick=()=>{draft=structuredClone(cfg.types);if(view!=='gaji')gp=tempohHari(key(new Date()));const p=payOf(gp);$('payF').textContent=`Dipakai mulai gaji ${B[+gp.slice(5)-1]} ${gp.slice(0,4)}. Gaji sebelum itu kekal ikut kadar lama kalau dah diisi.`;$('sG').value=p.mode;$('sA').value=p.asas||'';$('sR').value=p.rate||'';for(const x of'norp')['rh','ra','rb'].forEach((q,i)=>$(q+x).value=p.t[x][i]);$('sE').value=p.el||'';$('sP').value=p.po||'';$('lA').hidden=p.mode==='jam';$('setErr').textContent='';setUI();$('dSet').showModal()};
+let gOwn=false;
+$('bTem').onclick=()=>{const t=tempoh(gp);$('temT').textContent='Tempoh gaji '+B[+gp.slice(5)-1]+' '+gp.slice(0,4);$('tS').value=t.s;$('tE').value=t.e;$('tG').value=t.g||gajiMasuk(t.e);gOwn=!!t.g;$('temErr').textContent='';$('temDel').hidden=!cfg.tempoh[gp];$('dTem').showModal()};
+$('fTem').addEventListener('input',()=>$('temErr').textContent='');$('tE').oninput=()=>{if(!gOwn&&TK($('tE').value))$('tG').value=gajiMasuk($('tE').value)};$('tG').oninput=()=>gOwn=!!$('tG').value;
+$('temDel').onclick=()=>{const{[gp]:x,...o}=cfg.tempoh;cfg.tempoh=o;$('dTem').close();draw();push('tetapan');toast('Tempoh ini ikut anggaran.')};
+$('fTem').onsubmit=e=>{e.preventDefault();const a=$('tS').value,z=$('tE').value,g=$('tG').value,er=m=>$('temErr').textContent=m;
+  if(!TK(a)||!TK(z))return er('Isi hari buka dan hari tutup.');if(z<a)return er('Hari tutup mesti selepas hari buka.');if((D(z)-D(a))/864e5>61)return er('Tempoh gaji ini lebih 2 bulan. Semak tarikh semula.');if(g&&g<z)return er('Gaji masuk mesti selepas hari tutup.');
+  const o={...cfg.tempoh,[gp]:{s:a,e:z,...(g&&g!==gajiMasuk(z)?{g}:{})}},pm=addM(gp,-1),nm=addM(gp,1),pt=diisi(pm),nt=diisi(nm);
+  // Tempoh jiran yang sudah diisi digerakkan kalau bertindih
+  if(pt&&pt.e>=a){if(pt.s>=a)return er('Hari buka bertindih dengan seluruh tempoh sebelumnya.');o[pm]={...pt,e:geser(a,-1)}}
+  if(nt&&nt.s<=z){if(nt.e<=z)return er('Hari tutup bertindih dengan seluruh tempoh seterusnya.');o[nm]={...nt,s:geser(z,1)}}
+  const lama=cfg.tempoh;cfg.tempoh=o;tc={};
+  if(tempoh(pm).e>=a||tempoh(nm).s<=z||tempoh(nm).e>=tempoh(addM(gp,2)).s){cfg.tempoh=lama;tc={};return er('Tarikh ini bertindih dengan tempoh gaji lain. Semak semula.')}
+  const ubah=[[pm,pt],[nm,nt]].filter(([m,t])=>t&&o[m]&&(o[m].s!==t.s||o[m].e!==t.e)).map(([m])=>B[+m.slice(5)-1]);
+  $('dTem').close();draw();push('tetapan');toast(ubah.length?`Disimpan. Tarikh tempoh ${ubah.join(' dan ')} turut diubah supaya tak bertindih.`:'Tempoh gaji disimpan.')};
 $('bRate').onclick=()=>$('bSet').click();$('sG').onchange=()=>$('lA').hidden=$('sG').value==='jam';
 $('types').oninput=e=>{const f=e.target.dataset.f;if(f)draft[e.target.closest('.ty').dataset.i][f]=f==='b'?+e.target.value||0:e.target.value};
 $('types').onclick=e=>{const a=e.target.dataset.a;if(!a)return;const t=draft[e.target.closest('.ty').dataset.i];if(a==='c'){t.c=(t.c+1)%P.length;e.target.style.cssText=css(t)}else{t.x=1;setUI()}};
@@ -316,7 +358,7 @@ $('addT').onclick=()=>{draft.push({id:'j'+Date.now().toString(36),n:'Shift baru'
 $('fSet').onsubmit=e=>{e.preventDefault();const l=draft.filter(t=>!t.x),er=m=>$('setErr').textContent=m;
   if(!l.length)return er('Simpan sekurang-kurangnya satu jenis shift.');
   for(const t of l){t.n=t.n.trim();if(!t.n||!t.s||!t.e)return er('Setiap shift perlu nama, waktu mula dan waktu habis.');if(t.b>=span(t))return er(`Rehat ${t.n} lebih panjang daripada shift.`)}
-  const v=i=>+$(i).value||0,from=mk(cur);cfg={types:draft,pay:[...cfg.pay.filter(x=>x.from!==from),{from,mode:$('sG').value,asas:v('sA'),rate:v('sR'),t:Object.fromEntries([...'norp'].map(x=>[x,[v('rh'+x),v('ra'+x)||PAY.t[x][1],v('rb'+x)||v('ra'+x)||PAY.t[x][2]]])),el:v('sE'),po:v('sP')}]};if(brush&&!types().some(t=>t.id===brush))brush=null;seq=seq.filter(i=>types().some(t=>t.id===i));$('dSet').close();draw();push('tetapan');toast('Tetapan disimpan.')};
+  const v=i=>+$(i).value||0,from=gp;cfg={types:draft,tempoh:cfg.tempoh,pay:[...cfg.pay.filter(x=>x.from!==from),{from,mode:$('sG').value,asas:v('sA'),rate:v('sR'),t:Object.fromEntries([...'norp'].map(x=>[x,[v('rh'+x),v('ra'+x)||PAY.t[x][1],v('rb'+x)||v('ra'+x)||PAY.t[x][2]]])),el:v('sE'),po:v('sP')}]};if(brush&&!types().some(t=>t.id===brush))brush=null;seq=seq.filter(i=>types().some(t=>t.id===i));$('dSet').close();draw();push('tetapan');toast('Tetapan disimpan.')};
 
 $('bCopy').onclick=async()=>{const ds=all(new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate());if(!ds.length)return toast('Bulan ini masih kosong.');
   const tx='Jadual '+B[cur.getMonth()]+' '+cur.getFullYear()+'\n'+ds.map(([d,r])=>`${HS[D(mk(cur)+'-'+d).getDay()]} ${+d}: ${(type(r.t).k?type(r.t).k+' ':'')+type(r.t).n}${r.s?' '+r.s+'-'+r.e:''}${r.ot?' (OT '+num(r.ot)+' jam)':''}`).join('\n');
@@ -332,17 +374,17 @@ function readData(tx){const o=JSON.parse(tx);if(o.app!=='jadual-shift'||!o.month
     const y={t:x.t.slice(0,20),n:String(x.n||'').slice(0,300),ot:N(x.ot,24)};if(+x.m)y.m=N(x.m,10);if(x.p===0||x.p===1)y.p=x.p;if(Array.isArray(x.l)){const l=x.l.slice(0,6).filter(Array.isArray).map(q=>[N(q[0],24),N(q[1],10)]).filter(q=>q[0]&&q[1]);if(l.length){y.l=l;y.ot=N(cents(l.reduce((a,q)=>a+q[0],0)),24)}}if(T.test(x.s)&&T.test(x.e)){y.s=x.s;y.e=x.e;y.b=N(x.b,600)}days[k]=y}
   const ty=(o.cfg?.types||[]).filter(t=>t&&typeof t.id==='string'&&t.n&&T.test(t.s)&&T.test(t.e)).map(t=>({id:t.id.slice(0,20),n:String(t.n).slice(0,14),s:t.s,e:t.e,b:N(t.b,600),c:N(t.c,P.length-1)|0,...(t.k?{k:String(t.k).slice(0,3)}:{}),...(t.x?{x:1}:{})}));
   const pay=(o.cfg?.pay||[]).filter(p=>p&&/^20\d\d-\d\d$/.test(p.from)).map(normPay);
-  return{days,ty,pay}}
+  return{days,ty,pay,tempoh:normT(o.cfg?.tempoh)}}
 $('fMove').onsubmit=e=>{e.preventDefault();let o;try{o=readData($('mIn').value.trim())}catch(x){$('movErr').textContent='Data ini tak lengkap atau bukan dari app ini. Salin semula dan cuba lagi.';return}
-  if(o.ty.some(t=>!t.x))cfg={types:o.ty,pay:o.pay};push('tetapan');const n=Object.keys(o.days).length;$('dMove').close();if(n)change(o.days,n+' hari dimasukkan.');else{draw();toast('Tetapan dimasukkan.')}};
+  if(o.ty.some(t=>!t.x))cfg={types:o.ty,pay:o.pay,tempoh:Object.keys(o.tempoh).length?o.tempoh:cfg.tempoh};push('tetapan');const n=Object.keys(o.days).length;$('dMove').close();if(n)change(o.days,n+' hari dimasukkan.');else{draw();toast('Tetapan dimasukkan.')}};
 // Butang Back telefon
-window.tutup=()=>{const d=document.querySelector('dialog[open]');if(d)d.close();else if(pick){pickMode(false);return true}else if(view!=='jadual'){show('jadual');return true}return!!d};
+window.tutup=()=>{const d=document.querySelector('dialog[open]');if(d)d.close();else if(pick){pickMode(false);return true}else if(view!=='jadual'){show('jadual');draw();return true}return!!d};
 
 // Kekalkan borang yang sedang diisi bila versi baru dimuatkan
-const F=['dS','dE','dB','dO','dN','pS','pW','sG','sA','sR','sE','sP',...[...'norp'].flatMap(x=>['rh'+x,'ra'+x,'rb'+x])];let held=null;
-window.claude?.hot?.snapshot?.(()=>({cur:key(cur),brush,day,dayT,seq,draft,po:$('pO').checked,ln,own,dH:$('dH').checked,view,pick:pick&&[...pick],pkO:$('pkO').value,open:document.querySelector('dialog[open]')?.id,f:F.map(i=>$(i).value)}));
-function resume(){const s=held;held=null;if(!s?.f)return;cur=D(s.cur);brush=s.brush;show(s.view||'jadual');draw();if(s.pick){pickMode(true);$('pkO').value=s.pkO;s.pick.forEach(k=>pick.add(k));pkUI();draw()}if(!s.open)return;
-  if(s.open==='dDay'&&s.day)openDay(s.day);if(s.open==='dPat')openPat();if(s.open==='dSet')$('bSet').click();
+const F=['dS','dE','dB','dO','dN','tS','tE','tG','pS','pW','sG','sA','sR','sE','sP',...[...'norp'].flatMap(x=>['rh'+x,'ra'+x,'rb'+x])];let held=null;
+window.claude?.hot?.snapshot?.(()=>({cur:key(cur),brush,day,dayT,seq,draft,po:$('pO').checked,ln,own,dH:$('dH').checked,view,gp,gOwn,pick:pick&&[...pick],pkO:$('pkO').value,open:document.querySelector('dialog[open]')?.id,f:F.map(i=>$(i).value)}));
+function resume(){const s=held;held=null;if(!s?.f)return;cur=D(s.cur);brush=s.brush;show(s.view||'jadual');gp=s.gp||gp;draw();if(s.pick){pickMode(true);$('pkO').value=s.pkO;s.pick.forEach(k=>pick.add(k));pkUI();draw()}if(!s.open)return;
+  if(s.open==='dDay'&&s.day)openDay(s.day);if(s.open==='dPat')openPat();if(s.open==='dSet')$('bSet').click();if(s.open==='dTem')$('bTem').click();gOwn=!!s.gOwn;
   dayT=s.dayT;seq=s.seq||[];draft=s.draft||[];F.forEach((i,n)=>$(i).value=s.f[n]);$('pO').checked=s.po;$('dH').checked=!!s.dH;ln=s.ln||[];own=!!s.own;if(day)dayUI();patUI();setUI();$('lA').hidden=$('sG').value==='jam'}
 function start(s){held=s?.f?s:null;draw();connect()}
 async function connect(){const slow=setTimeout(()=>{if(!ready){problem='wait';note()}},10000);let db=null,uid=null;
@@ -353,7 +395,7 @@ async function connect(){const slow=setTimeout(()=>{if(!ready){problem='wait';no
   if(!db||!uid){clearTimeout(slow);problem='none';ready=true;note();draw();resume();return}
   col=db.collection('data/users/'+uid);
   col.onSnapshot(q=>{if(q.metadata.fromCache&&!ready)return;
-    for(const d of q.docs){if(dirty.has(d.id)||busy[d.id]||d.metadata.hasPendingWrites)continue;const v=structuredClone(d.data());if(d.id==='tetapan'){if(Array.isArray(v.types))cfg={types:v.types,pay:(v.pay||[]).map(normPay)}}else if(d.id.startsWith('b-'))months[d.id.slice(2)]=v.days||{}}
+    for(const d of q.docs){if(dirty.has(d.id)||busy[d.id]||d.metadata.hasPendingWrites)continue;const v=structuredClone(d.data());if(d.id==='tetapan'){if(Array.isArray(v.types))cfg={types:v.types,pay:(v.pay||[]).map(normPay),tempoh:normT(v.tempoh)}}else if(d.id.startsWith('b-'))months[d.id.slice(2)]=v.days||{}}
     if(!q.metadata.fromCache){clearTimeout(slow);if(problem==='wait')problem='';ready=true;note()}
     draw();if(ready)resume()},()=>{clearTimeout(slow);ready=false;problem='lost';note();draw()})}
 setInterval(hero,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});

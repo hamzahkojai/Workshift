@@ -7,7 +7,9 @@ Semua kod ada dalam `index.html`. Buka fail itu dalam browser untuk guna app.
 - Dalam Claude, data disimpan dalam simpanan peribadi akaun yang membukanya.
 - Di luar Claude, data disimpan dalam browser telefon itu sahaja, dan hilang kalau data browser dipadam.
 
-Bayaran OT = jam OT x gaji sejam x kadar. Kadar disimpan ikut bulan mula, jadi kadar baru tidak mengubah bulan sebelumnya.
+Bayaran OT = jam OT x gaji sejam x kadar. Kadar disimpan ikut tempoh gaji, jadi kadar baru tidak mengubah tempoh sebelumnya.
+
+Gaji dikira ikut tempoh gaji (contoh: November ialah 8 Nov hingga 4 Dis), bukan bulan kalendar. Tarikh tempoh yang belum diisi ialah anggaran. Gaji masuk 27hb, atau hari bekerja sebelumnya kalau 27hb jatuh pada Sabtu, Ahad atau cuti umum.
 
 ## App Android
 
