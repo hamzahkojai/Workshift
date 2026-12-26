@@ -132,7 +132,8 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:14px}legend{font-size:18px
 <div class="kd"><b>OT hari Off</b><label>Jam pertama<input type="number" id="rho" min="0" max="24" step="0.25" inputmode="decimal"></label><label>Kadar<input type="number" id="rao" min="0" max="10" step="0.05" inputmode="decimal"></label><label>Selepas itu<input type="number" id="rbo" min="0" max="10" step="0.05" inputmode="decimal"></label></div>
 <div class="kd"><b>OT hari Rehat</b><label>Jam pertama<input type="number" id="rhr" min="0" max="24" step="0.25" inputmode="decimal"></label><label>Kadar<input type="number" id="rar" min="0" max="10" step="0.05" inputmode="decimal"></label><label>Selepas itu<input type="number" id="rbr" min="0" max="10" step="0.05" inputmode="decimal"></label></div>
 <div class="kd"><b>OT cuti umum</b><label>Jam pertama<input type="number" id="rhp" min="0" max="24" step="0.25" inputmode="decimal"></label><label>Kadar<input type="number" id="rap" min="0" max="10" step="0.05" inputmode="decimal"></label><label>Selepas itu<input type="number" id="rbp" min="0" max="10" step="0.05" inputmode="decimal"></label></div>
-<div class="g2"><label>Elaun sebulan (RM)<input type="number" id="sE" min="0" step="0.01" inputmode="decimal"></label><label>Potongan sebulan (RM)<input type="number" id="sP" min="0" step="0.01" inputmode="decimal"></label></div></fieldset>
+<b>Elaun setiap shift (RM)</b><div class="g2" id="els"></div><p class="fine">Dikira untuk setiap shift dalam tempoh gaji. Hari Cuti, MC, Off dan Rehat tidak dikira.</p>
+<div class="g2"><label>Elaun tetap sebulan (RM)<input type="number" id="sE" min="0" step="0.01" inputmode="decimal"></label><label>Potongan sebulan (RM)<input type="number" id="sP" min="0" step="0.01" inputmode="decimal"></label></div></fieldset>
 <fieldset><legend>Jenis shift</legend><p class="fine">Waktu baru dipakai untuk shift yang kau isi selepas ini. Tekan kotak warna untuk tukar warna.</p>
 <div id="types" style="display:grid;gap:12px"></div><button type="button" id="addT">Tambah jenis shift</button>
 </fieldset>
@@ -153,6 +154,8 @@ const H=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'],HS=['Ahd','Is
 const B=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
 const P=['#a8cdfa','#cdbcf6','#ffd09a','#b4e4bf','#f9b9c4','#a5e3e0','#f7e38f','#dcc3ab'];
 const DEF={types:[{id:'7a',k:'7A',n:'Siang',s:'07:00',e:'19:00',b:0,c:0},{id:'7p',k:'7P',n:'Malam',s:'19:00',e:'07:00',b:0,c:1},{id:'a',k:'A',n:'Pendek',s:'07:00',e:'15:00',b:0,c:2}],pay:[],tempoh:{}};
+// Elaun setiap shift (RM), dipakai selagi kadar yang disimpan belum ada elaun shift sendiri
+const ES={'7a':2.5,'7p':8.5},esOf=p=>p.es||ES;
 const PAY={mode:'bulan',asas:0,rate:0,t:{n:[8,1.5,1.5],o:[8,1.5,1.5],r:[8,2,2],p:[8,2,3]},el:0,po:0},KN={n:'hari biasa',o:'hari Off',r:'hari Rehat',p:'cuti umum'};
 const FIX=[{id:'off',k:'O',n:'Off',c:3},{id:'r',k:'R',n:'Rehat',c:4},{id:'cuti',n:'Cuti',c:5},{id:'mc',n:'MC',c:6}];
 // Jadual asal Group C: hari pertama pusingan ialah 1 Jun 2026
@@ -189,7 +192,7 @@ const payOf=m=>{const l=[...cfg.pay].sort((a,b)=>a.from<b.from?-1:1);return l.fi
 const payHari=k=>payOf(tempohHari(k));
 const N=(x,m)=>Math.min(m,Math.max(0,+x||0)),cents=x=>Math.round(x*100+1e-7)/100;
 // Kadar: [jam pertama, kadar, kadar selepas itu]. Versi 1.0 simpan satu kadar sahaja dalam p.m
-const normPay=p=>({from:p.from,mode:p.mode==='jam'?'jam':'bulan',asas:N(p.asas,1e7),rate:N(p.rate,1e5),t:Object.fromEntries([...'norp'].map(q=>{const a=p.t?.[q],m=N(p.m?.[q],10);return[q,Array.isArray(a)?[N(a[0],24),N(a[1],10),N(a[2],10)]:m&&!(q==='p'&&m===3)?[8,m,m]:PAY.t[q]]})),el:N(p.el,1e7),po:N(p.po,1e7)});
+const normPay=p=>({from:p.from,mode:p.mode==='jam'?'jam':'bulan',asas:N(p.asas,1e7),rate:N(p.rate,1e5),t:Object.fromEntries([...'norp'].map(q=>{const a=p.t?.[q],m=N(p.m?.[q],10);return[q,Array.isArray(a)?[N(a[0],24),N(a[1],10),N(a[2],10)]:m&&!(q==='p'&&m===3)?[8,m,m]:PAY.t[q]]})),el:N(p.el,1e7),po:N(p.po,1e7),...(p.es&&typeof p.es==='object'?{es:Object.fromEntries(Object.entries(p.es).map(([i,x])=>[i,N(x,1e5)]).filter(x=>x[1]))}:{})});
 const TK=k=>typeof k==='string'&&/^20\d\d-\d\d-\d\d$/.test(k)&&key(D(k))===k;
 const normT=o=>Object.fromEntries(Object.entries(o||{}).filter(([m,t])=>/^20\d\d-(0[1-9]|1[0-2])$/.test(m)&&TK(t?.s)&&TK(t.e)&&t.s<=t.e).map(([m,t])=>[m,{s:t.s,e:t.e,...(TK(t.g)?{g:t.g}:{})}]));
 // Cuti umum yang jatuh pada hari Rehat dibawa ke hari kerja seterusnya
@@ -247,9 +250,9 @@ function draw(){tc={};kiraBawa();hero();gp||=tempohHari(key(new Date()));const y
   let h=0,bi=0,ot=0,w=0,hp=0,op=0;const ps=[...Object.keys(PH),...Object.keys(bawa)].filter(k=>k.startsWith(mk(cur))).sort(),py=payOf(gp),ol=[];
   $('ph').innerHTML=ps.map(k=>`<p><b>${+k.slice(8)} ${B[m]}</b> ${esc(autoPH(k))}${dari[k]?`. Hari Rehat, jadi dibawa ke ${pend(dari[k])}`:''}</p>`).join('');
   for(const[k,r]of ds){cnt[r.t]=(cnt[r.t]||0)+1;const j=work(r);if(r.s){w++;if(isPH(k,r))hp++}h+=Math.max(j,r.ot||0);bi+=Math.max(0,j-(r.ot||0));if(r.ot){ot+=r.ot;op+=otPay(k,r);ol.push([k,r])}else if(r.s&&isPH(k,r)&&k<=tk)ol.push([k,null])}
-  const asas=py.mode==='jam'?bi*py.rate:py.asas,tot=asas+op+py.el-py.po,set=py.rate||py.asas;
+  const asas=py.mode==='jam'?bi*py.rate:py.asas,es=Object.entries(esOf(py)).filter(([i,x])=>x&&cnt[i]).map(([i,x])=>[`Elaun ${esc(type(i).k||type(i).n)}, ${cnt[i]} x ${rm(x)}`,cnt[i]*x]),tot=asas+op+es.reduce((a,x)=>a+x[1],0)+py.el-py.po,set=py.rate||py.asas;
   $('st').textContent='Ringkasan tempoh '+gb;
-  $('gaji').innerHTML=set?`<p>Anggaran gaji ${gb}</p><strong>${rm(tot)}</strong>`+[[py.mode==='jam'?`${num(bi)} jam biasa x ${rm(py.rate)}`:'Gaji asas',asas],[`OT ${num(ot)} jam`,op],...(py.el?[['Elaun',py.el]]:[]),...(py.po?[['Potongan',-py.po]]:[])].map(([a,b])=>`<div><span>${a}</span><b>${rm(b)}</b></div>`).join(''):'<p>Isi gaji dan kadar OT dulu, baru app boleh kira gaji bulan ini.</p>';
+  $('gaji').innerHTML=set?`<p>Anggaran gaji ${gb}</p><strong>${rm(tot)}</strong>`+[[py.mode==='jam'?`${num(bi)} jam biasa x ${rm(py.rate)}`:'Gaji asas',asas],[`OT ${num(ot)} jam`,op],...es,...(py.el?[['Elaun tetap',py.el]]:[]),...(py.po?[['Potongan',-py.po]]:[])].map(([a,b])=>`<div><span>${a}</span><b>${rm(b)}</b></div>`).join('')+(py.el&&!py.es&&es.length?'<p class="fine">Elaun shift kini dikira sendiri. Kalau elaun tetap itu memang elaun shift, kosongkan elaun tetap dalam "Ubah gaji dan kadar" supaya tak dikira dua kali.</p>':''):'<p>Isi gaji dan kadar OT dulu, baru app boleh kira gaji bulan ini.</p>';
   const gm=tp.g||gajiMasuk(tp.e),gap=Math.round((D(tp.s)-D(tempoh(addM(gp,-1)).e))/864e5)-1;
   $('tpI').innerHTML=`<div><span>Tempoh kerja</span><b>${pend(tp.s)} hingga ${pend(tp.e)}</b></div><div><span>Gaji masuk</span><b>${H[D(gm).getDay()]}, ${pend(gm)} ${gm.slice(0,4)}</b></div>`+(tp.ada?'':'<p class="fine">Tarikh ini anggaran. Betulkan bila kau dah tahu tarikh tutup.</p>')+(gap>0?`<p class="fine">${gap} hari sebelum ${pend(tp.s)} tiada dalam mana-mana tempoh gaji.</p>`:'');
   $('bRate').textContent=set?'Ubah gaji dan kadar':'Isi gaji dan kadar';
@@ -335,8 +338,10 @@ $('seq').onclick=e=>{const b=e.target.closest('[data-i]');if(b){seq.splice(+b.da
 for(const i of['pS','pW','pO'])$(i).oninput=patUI;
 $('fPat').onsubmit=e=>{e.preventDefault();const o=plan(),n=Object.keys(o).length;if(!n)return;$('dPat').close();cur=D($('pS').value.slice(0,7));change(o,n+' hari dah diisi.')};
 
-function setUI(){$('types').innerHTML=draft.map((t,i)=>t.x?'':`<div class="ty" data-i="${i}"><button type="button" class="chip" data-a="c" style="${css(t)}" aria-label="Tukar warna ${esc(t.n)}">&nbsp;</button><input id="ty-n-${i}" data-f="n" maxlength="14" aria-label="Nama shift" value="${esc(t.n)}"><button type="button" data-a="x" aria-label="Buang ${esc(t.n)}">&#215;</button><div class="g3"><label>Mula<input id="ty-s-${i}" type="time" data-f="s" value="${esc(t.s)}"></label><label>Habis<input id="ty-e-${i}" type="time" data-f="e" value="${esc(t.e)}"></label><label>Rehat (min)<input id="ty-b-${i}" type="number" min="0" max="600" inputmode="numeric" data-f="b" value="${esc(t.b)}"></label></div></div>`).join('')}
-$('bSet').onclick=()=>{draft=structuredClone(cfg.types);if(view!=='gaji')gp=tempohHari(key(new Date()));const p=payOf(gp);$('payF').textContent=`Dipakai mulai gaji ${B[+gp.slice(5)-1]} ${gp.slice(0,4)}. Gaji sebelum itu kekal ikut kadar lama kalau dah diisi.`;$('sG').value=p.mode;$('sA').value=p.asas||'';$('sR').value=p.rate||'';for(const x of'norp')['rh','ra','rb'].forEach((q,i)=>$(q+x).value=p.t[x][i]);$('sE').value=p.el||'';$('sP').value=p.po||'';$('lA').hidden=p.mode==='jam';$('setErr').textContent='';setUI();$('dSet').showModal()};
+let dEs={};
+function elUI(){$('els').innerHTML=draft.map(t=>t.x?'':`<label>${esc((t.k?t.k+' ':'')+t.n)}<input type="number" id="el-${esc(t.id)}" data-e="${esc(t.id)}" min="0" step="0.01" inputmode="decimal" value="${dEs[t.id]||''}"></label>`).join('')}
+function setUI(){elUI();$('types').innerHTML=draft.map((t,i)=>t.x?'':`<div class="ty" data-i="${i}"><button type="button" class="chip" data-a="c" style="${css(t)}" aria-label="Tukar warna ${esc(t.n)}">&nbsp;</button><input id="ty-n-${i}" data-f="n" maxlength="14" aria-label="Nama shift" value="${esc(t.n)}"><button type="button" data-a="x" aria-label="Buang ${esc(t.n)}">&#215;</button><div class="g3"><label>Mula<input id="ty-s-${i}" type="time" data-f="s" value="${esc(t.s)}"></label><label>Habis<input id="ty-e-${i}" type="time" data-f="e" value="${esc(t.e)}"></label><label>Rehat (min)<input id="ty-b-${i}" type="number" min="0" max="600" inputmode="numeric" data-f="b" value="${esc(t.b)}"></label></div></div>`).join('')}
+$('bSet').onclick=()=>{draft=structuredClone(cfg.types);if(view!=='gaji')gp=tempohHari(key(new Date()));const p=payOf(gp);$('payF').textContent=`Dipakai mulai gaji ${B[+gp.slice(5)-1]} ${gp.slice(0,4)}. Gaji sebelum itu kekal ikut kadar lama kalau dah diisi.`;$('sG').value=p.mode;$('sA').value=p.asas||'';$('sR').value=p.rate||'';for(const x of'norp')['rh','ra','rb'].forEach((q,i)=>$(q+x).value=p.t[x][i]);$('sE').value=p.el||'';$('sP').value=p.po||'';$('lA').hidden=p.mode==='jam';$('setErr').textContent='';dEs={...esOf(p)};setUI();$('dSet').showModal()};
 let gOwn=false;
 $('bTem').onclick=()=>{const t=tempoh(gp);$('temT').textContent='Tempoh gaji '+B[+gp.slice(5)-1]+' '+gp.slice(0,4);$('tS').value=t.s;$('tE').value=t.e;$('tG').value=t.g||gajiMasuk(t.e);gOwn=!!t.g;$('temErr').textContent='';$('temDel').hidden=!cfg.tempoh[gp];$('dTem').showModal()};
 $('fTem').addEventListener('input',()=>$('temErr').textContent='');$('tE').oninput=()=>{if(!gOwn&&TK($('tE').value))$('tG').value=gajiMasuk($('tE').value)};$('tG').oninput=()=>gOwn=!!$('tG').value;
@@ -352,13 +357,14 @@ $('fTem').onsubmit=e=>{e.preventDefault();const a=$('tS').value,z=$('tE').value,
   const ubah=[[pm,pt],[nm,nt]].filter(([m,t])=>t&&o[m]&&(o[m].s!==t.s||o[m].e!==t.e)).map(([m])=>B[+m.slice(5)-1]);
   $('dTem').close();draw();push('tetapan');toast(ubah.length?`Disimpan. Tarikh tempoh ${ubah.join(' dan ')} turut diubah supaya tak bertindih.`:'Tempoh gaji disimpan.')};
 $('bRate').onclick=()=>$('bSet').click();$('sG').onchange=()=>$('lA').hidden=$('sG').value==='jam';
-$('types').oninput=e=>{const f=e.target.dataset.f;if(f)draft[e.target.closest('.ty').dataset.i][f]=f==='b'?+e.target.value||0:e.target.value};
+$('els').oninput=e=>{dEs[e.target.dataset.e]=+e.target.value||0};
+$('types').oninput=e=>{const f=e.target.dataset.f;if(f)draft[e.target.closest('.ty').dataset.i][f]=f==='b'?+e.target.value||0:e.target.value;if(f==='n')elUI()};
 $('types').onclick=e=>{const a=e.target.dataset.a;if(!a)return;const t=draft[e.target.closest('.ty').dataset.i];if(a==='c'){t.c=(t.c+1)%P.length;e.target.style.cssText=css(t)}else{t.x=1;setUI()}};
 $('addT').onclick=()=>{draft.push({id:'j'+Date.now().toString(36),n:'Shift baru',s:'09:00',e:'18:00',b:60,c:5});setUI()};
 $('fSet').onsubmit=e=>{e.preventDefault();const l=draft.filter(t=>!t.x),er=m=>$('setErr').textContent=m;
   if(!l.length)return er('Simpan sekurang-kurangnya satu jenis shift.');
   for(const t of l){t.n=t.n.trim();if(!t.n||!t.s||!t.e)return er('Setiap shift perlu nama, waktu mula dan waktu habis.');if(t.b>=span(t))return er(`Rehat ${t.n} lebih panjang daripada shift.`)}
-  const v=i=>+$(i).value||0,from=gp;cfg={types:draft,tempoh:cfg.tempoh,pay:[...cfg.pay.filter(x=>x.from!==from),{from,mode:$('sG').value,asas:v('sA'),rate:v('sR'),t:Object.fromEntries([...'norp'].map(x=>[x,[v('rh'+x),v('ra'+x)||PAY.t[x][1],v('rb'+x)||v('ra'+x)||PAY.t[x][2]]])),el:v('sE'),po:v('sP')}]};if(brush&&!types().some(t=>t.id===brush))brush=null;seq=seq.filter(i=>types().some(t=>t.id===i));$('dSet').close();draw();push('tetapan');toast('Tetapan disimpan.')};
+  const v=i=>+$(i).value||0,from=gp;cfg={types:draft,tempoh:cfg.tempoh,pay:[...cfg.pay.filter(x=>x.from!==from),{from,mode:$('sG').value,asas:v('sA'),rate:v('sR'),t:Object.fromEntries([...'norp'].map(x=>[x,[v('rh'+x),v('ra'+x)||PAY.t[x][1],v('rb'+x)||v('ra'+x)||PAY.t[x][2]]])),el:v('sE'),po:v('sP'),es:Object.fromEntries(Object.entries(dEs).filter(x=>x[1]))}]};if(brush&&!types().some(t=>t.id===brush))brush=null;seq=seq.filter(i=>types().some(t=>t.id===i));$('dSet').close();draw();push('tetapan');toast('Tetapan disimpan.')};
 
 $('bCopy').onclick=async()=>{const ds=all(new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate());if(!ds.length)return toast('Bulan ini masih kosong.');
   const tx='Jadual '+B[cur.getMonth()]+' '+cur.getFullYear()+'\n'+ds.map(([d,r])=>`${HS[D(mk(cur)+'-'+d).getDay()]} ${+d}: ${(type(r.t).k?type(r.t).k+' ':'')+type(r.t).n}${r.s?' '+r.s+'-'+r.e:''}${r.ot?' (OT '+num(r.ot)+' jam)':''}`).join('\n');
@@ -382,10 +388,10 @@ window.tutup=()=>{const d=document.querySelector('dialog[open]');if(d)d.close();
 
 // Kekalkan borang yang sedang diisi bila versi baru dimuatkan
 const F=['dS','dE','dB','dO','dN','tS','tE','tG','pS','pW','sG','sA','sR','sE','sP',...[...'norp'].flatMap(x=>['rh'+x,'ra'+x,'rb'+x])];let held=null;
-window.claude?.hot?.snapshot?.(()=>({cur:key(cur),brush,day,dayT,seq,draft,po:$('pO').checked,ln,own,dH:$('dH').checked,view,gp,gOwn,pick:pick&&[...pick],pkO:$('pkO').value,open:document.querySelector('dialog[open]')?.id,f:F.map(i=>$(i).value)}));
+window.claude?.hot?.snapshot?.(()=>({cur:key(cur),brush,day,dayT,seq,draft,dEs,po:$('pO').checked,ln,own,dH:$('dH').checked,view,gp,gOwn,pick:pick&&[...pick],pkO:$('pkO').value,open:document.querySelector('dialog[open]')?.id,f:F.map(i=>$(i).value)}));
 function resume(){const s=held;held=null;if(!s?.f)return;cur=D(s.cur);brush=s.brush;show(s.view||'jadual');gp=s.gp||gp;draw();if(s.pick){pickMode(true);$('pkO').value=s.pkO;s.pick.forEach(k=>pick.add(k));pkUI();draw()}if(!s.open)return;
   if(s.open==='dDay'&&s.day)openDay(s.day);if(s.open==='dPat')openPat();if(s.open==='dSet')$('bSet').click();if(s.open==='dTem')$('bTem').click();gOwn=!!s.gOwn;
-  dayT=s.dayT;seq=s.seq||[];draft=s.draft||[];F.forEach((i,n)=>$(i).value=s.f[n]);$('pO').checked=s.po;$('dH').checked=!!s.dH;ln=s.ln||[];own=!!s.own;if(day)dayUI();patUI();setUI();$('lA').hidden=$('sG').value==='jam'}
+  dayT=s.dayT;seq=s.seq||[];draft=s.draft||[];dEs=s.dEs||{};F.forEach((i,n)=>$(i).value=s.f[n]);$('pO').checked=s.po;$('dH').checked=!!s.dH;ln=s.ln||[];own=!!s.own;if(day)dayUI();patUI();setUI();$('lA').hidden=$('sG').value==='jam'}
 function start(s){held=s?.f?s:null;draw();connect()}
 async function connect(){const slow=setTimeout(()=>{if(!ready){problem='wait';note()}},10000);let db=null,uid=null;
   try{const u=await window.claude?.use?.('user');db=await window.claude?.use?.('db');uid=await u?.id()}catch(e){}

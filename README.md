@@ -9,6 +9,8 @@ Semua kod ada dalam `index.html`. Buka fail itu dalam browser untuk guna app.
 
 Bayaran OT = jam OT x gaji sejam x kadar. Kadar disimpan ikut tempoh gaji, jadi kadar baru tidak mengubah tempoh sebelumnya.
 
+Elaun shift dikira untuk setiap shift dalam tempoh gaji (asal: 7A RM 2.50, 7P RM 8.50) dan boleh diubah dalam Tetapan.
+
 Gaji dikira ikut tempoh gaji (contoh: November ialah 8 Nov hingga 4 Dis), bukan bulan kalendar. Tarikh tempoh yang belum diisi ialah anggaran. Gaji masuk 27hb, atau hari bekerja sebelumnya kalau 27hb jatuh pada Sabtu, Ahad atau cuti umum.
 
 ## App Android
