@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8">
+<title>Jadual shift kerja</title>
+<meta name="claude:search" content="Aplikasi jadual shift kerja dalam Bahasa Melayu untuk telefon. Jadual Group C dengan pusingan 13 hari dari Jun 2026 hingga Disember 2027 sudah diisi. Pengguna menukar shift, merekod OT, cuti dan nota, menetapkan gaji dan kadar OT, serta melihat gaji bulan dan OT ikut hari. Kalendar berwarna di bawah jalur 24 jam hari ini. Juga dikenali sebagai work shift calendar, roster atau shift tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15131d);--ink:light-dark(#1d1a2b,#f3f0fa);--soft:light-dark(#625e70,#aaa5ba);--line:light-dark(#dcd9e3,#3a3648);--cell:light-dark(#f4f2f7,#211e2c);--off:light-dark(#e3e0e8,#37333f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h2{font-size:22px;line-height:1.2;font-weight:600}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:none;padding:8px 14px;cursor:pointer}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #3c8ce7;outline-offset:2px}
+input,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px}
+input[type=checkbox]{width:22px;min-height:22px;flex:none}
+label{display:block;font-size:14px;color:var(--soft)}label input,label textarea{color:var(--ink);font-size:16px;margin-top:4px}
+#hero{background:var(--c,#1d1a2b);color:var(--i,#fff);padding:26px max(16px,calc(50vw - 440px)) 22px}
+#hero h1{font-size:clamp(32px,8vw,48px);line-height:1.05;font-weight:600;margin:4px 0 6px}
+#bar{position:relative;height:44px;border-radius:12px;background:color-mix(in srgb,var(--i,#fff) 16%,transparent);margin-top:20px;overflow:hidden}
+#bar i{position:absolute;top:0;bottom:0;background:var(--i,#fff);opacity:.85}
+#bar b{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#e4003a;outline:2px solid #fff}
+#ticks{display:flex;justify-content:space-between;font-size:13px;margin-top:4px}
+main{max-width:912px;margin:auto;padding:0 16px 96px}
+#note{padding:10px 0;font-size:14px;color:var(--soft)}#note button{margin-left:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nav{flex-wrap:nowrap;justify-content:space-between;padding:18px 0 12px}.nav .row{flex:none;flex-wrap:nowrap}.nav h2{font-size:clamp(17px,5vw,22px)}.nav button{padding:8px 13px}
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#cal span{font-size:13px;text-align:center;color:var(--soft)}
+#cal button{min-height:68px;padding:5px 2px;border:0;border-radius:10px;background:var(--c,var(--cell));color:var(--i,var(--ink));display:flex;flex-direction:column;align-items:center;font-size:13px;line-height:1.25;overflow:hidden}
+#cal button strong{font-size:16px;font-weight:500}
+#cal button em{font-style:normal;max-width:100%;overflow:hidden;text-overflow:clip;white-space:nowrap}
+@media(max-width:480px){#cal button{padding:5px 0;font-size:12px}#cal u{font-size:11px;padding:0 2px;margin-left:2px}}
+#cal .k{font-weight:600;font-size:13px}#cal u{text-decoration:none;font-size:max(11px,.8em);font-weight:600;background:#fff;color:#8f0d12;border-radius:5px;padding:0 3px;margin-left:3px}
+#ph{margin-top:12px;font-size:15px}#ph p{padding:3px 0}
+#cal .now{box-shadow:0 0 0 2px var(--bg),0 0 0 5px #e4003a}
+#tray{padding:16px 0}#tray p{font-size:14px;color:var(--soft);margin-bottom:8px}
+.chip{background:var(--c);color:var(--i);border-color:transparent;font-weight:500}
+.chip[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--ink)}
+#sum{border-top:1.5px solid var(--line);margin-top:22px;padding-top:22px}
+#figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:16px;margin:14px 0 18px}
+#figs strong{display:block;font-size:clamp(24px,7vw,32px);line-height:1.1;font-weight:600;white-space:nowrap}#figs span{font-size:14px;color:var(--soft)}
+.br{display:grid;grid-template-columns:88px minmax(0,1fr) 28px;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.br span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.br i{display:block;height:20px;border-radius:6px;background:var(--c)}
+.fine{font-size:14px;color:var(--soft)}
+dialog{width:min(100%,520px);max-width:100%;max-height:92dvh;margin:auto auto 0;border:0;border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink);padding:20px 16px 24px;overflow-y:auto}
+dialog::backdrop{background:#0009}
+@media(min-width:640px){dialog{margin:auto;border-radius:20px;padding:24px}#cal button{min-height:78px;font-size:14px}}
+form{display:grid;gap:14px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.end{justify-content:flex-end}
+.ty{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;padding-bottom:12px;border-bottom:1.5px solid var(--line)}
+.ty .g3{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.ty>button{padding:0}
+.ck{display:flex;gap:10px;align-items:center;color:var(--ink)}.ck input{margin:0}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 8px 6px 16px;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100% - 32px)}
+#toast button{border:0;font-weight:600;text-decoration:underline}
+[hidden]{display:none!important}
+.err{color:light-dark(#b3002d,#ff8fa6);font-size:14px}
+#gaji{background:var(--cell);border-radius:16px;padding:18px 16px;margin:14px 0 10px}#gaji strong{display:block;font-size:clamp(34px,10vw,48px);line-height:1.1;font-weight:600;margin:2px 0 12px}
+#gaji div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}#gaji b{font-weight:500;white-space:nowrap}
+h3{font-size:17px;font-weight:600;margin:0 0 4px}#otl{margin:22px 0}
+#otl button{width:100%;border:0;border-bottom:1.5px solid var(--line);border-radius:0;padding:8px 0;display:grid;grid-template-columns:64px minmax(0,1fr) auto;text-align:left;align-items:center}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:14px}legend{font-weight:600;padding:0;margin-bottom:8px}select{font:inherit;color:var(--ink);background:var(--bg);width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:4px}
+</style></head><body>
+<header id="hero"><p id="hd"></p><h1 id="ht">Jadual shift</h1><p id="hs">Sedang buka jadual kau.</p><div id="bar" aria-hidden="true"></div><div id="ticks" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div></header>
+<main>
+<p id="note" role="status" hidden></p>
+<div class="row nav"><button id="prev" aria-label="Bulan sebelum">&#8592;</button><h2 id="mt"></h2><div class="row"><button id="today">Hari ini</button><button id="next" aria-label="Bulan depan">&#8594;</button></div></div>
+<div id="cal"></div><div id="ph"></div>
+<div id="tray"><p id="hint"></p><div class="row" id="chips"></div></div>
+<div class="row"><button class="main" id="bOT">Isi OT hari ini</button><button id="bCopy">Salin jadual</button><button id="bPat">Tukar pusingan</button><button id="bSet">Tetapan</button></div>
+<section id="sum"><h2 id="st"></h2><div id="gaji"></div><button id="bRate"></button><div id="otl"></div><div id="figs"></div><div id="bars"></div><p class="fine" id="payn"></p></section>
+</main>
+
+<dialog id="dDay" aria-labelledby="dayT"><form id="fDay"><h2 id="dayT"></h2><div class="row" id="dayChips"></div>
+<div id="dayW" style="display:grid;gap:14px"><div class="g2"><label>Mula<input type="time" id="dS"></label><label>Habis<input type="time" id="dE"></label></div>
+<div class="g2"><label>Rehat (minit)<input type="number" id="dB" min="0" max="600" inputmode="numeric"></label></div></div>
+<div class="g2"><label>OT (jam)<input type="number" id="dO" min="0" max="24" step="0.25" inputmode="decimal"></label><label>Kadar OT (kali)<input type="number" id="dM" min="0" max="10" step="0.05" inputmode="decimal"></label></div><p id="dP" aria-live="polite"></p>
+<label>Nota<textarea id="dN" rows="2" maxlength="300"></textarea></label><p class="err" id="dayErr" role="alert"></p>
+<div class="row end"><button type="button" id="dayDel">Jadual asal</button><button type="button" data-x>Tutup</button><button class="main">Simpan</button></div></form></dialog>
+
+<dialog id="dPat" aria-labelledby="patT"><form id="fPat"><h2 id="patT">Tukar pusingan</h2><p class="fine">Guna bila kau tukar group atau jadual baru keluar. Pilih contoh, atau tekan shift satu per satu ikut turutan hari.</p>
+<div class="row" id="pre"></div><div class="row" id="patAdd"></div>
+<div><p class="fine">Turutan</p><div class="row" id="seq"></div></div>
+<div class="g2"><label>Hari pertama<input type="date" id="pS"></label><label>Berapa minggu<input type="number" id="pW" min="1" max="52" inputmode="numeric" value="8"></label></div>
+<label class="ck"><input type="checkbox" id="pO">Ganti juga hari yang kau dah ubah sendiri (cuti dan MC dikekalkan)</label>
+<p class="fine" id="patP"></p><div class="row end"><button type="button" data-x>Tutup</button><button class="main" id="patGo">Isi jadual</button></div></form></dialog>
+
+<dialog id="dSet" aria-labelledby="setT"><form id="fSet"><h2 id="setT">Tetapan</h2><fieldset><legend>Gaji dan kadar</legend><p class="fine" id="payF"></p>
+<label>Cara gaji dikira<select id="sG"><option value="bulan">Gaji asas tetap setiap bulan</option><option value="jam">Ikut jam kerja</option></select></label>
+<div class="g2"><label id="lA">Gaji asas sebulan (RM)<input type="number" id="sA" min="0" step="0.01" inputmode="decimal"></label><label>Gaji sejam (RM)<input type="number" id="sR" min="0" step="0.01" inputmode="decimal"></label></div>
+<p class="fine">Bayaran OT = jam OT x gaji sejam x kadar di bawah.</p>
+<div class="g2"><label>OT hari biasa (kali)<input type="number" id="sMn" min="0" max="10" step="0.05" inputmode="decimal"></label><label>OT hari Off (kali)<input type="number" id="sMo" min="0" max="10" step="0.05" inputmode="decimal"></label><label>OT hari Rehat (kali)<input type="number" id="sMr" min="0" max="10" step="0.05" inputmode="decimal"></label><label>OT cuti umum (kali)<input type="number" id="sMp" min="0" max="10" step="0.05" inputmode="decimal"></label>
+<label>Elaun sebulan (RM)<input type="number" id="sE" min="0" step="0.01" inputmode="decimal"></label><label>Potongan sebulan (RM)<input type="number" id="sP" min="0" step="0.01" inputmode="decimal"></label></div></fieldset>
+<fieldset><legend>Jenis shift</legend><p class="fine">Waktu baru dipakai untuk shift yang kau isi selepas ini. Tekan kotak warna untuk tukar warna.</p>
+<div id="types" style="display:grid;gap:12px"></div><button type="button" id="addT">Tambah jenis shift</button>
+</fieldset>
+<p class="err" id="setErr" role="alert"></p><div class="row end"><button type="button" data-x>Tutup</button><button class="main">Simpan</button></div></form></dialog>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const H=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'],HS=['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'];
+const B=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+const P=[['#1f6feb','#ffffff'],['#8250df','#ffffff'],['#e0a526','#1d1a2b'],['#1f8038','#ffffff'],['#d1302d','#ffffff'],['#2fb8a0','#1d1a2b'],['#f3a6c0','#1d1a2b'],['#7a4a2e','#ffffff']];
+const DEF={types:[{id:'7a',k:'7A',n:'Siang',s:'07:00',e:'19:00',b:0,c:0},{id:'7p',k:'7P',n:'Malam',s:'19:00',e:'07:00',b:0,c:1},{id:'a',k:'A',n:'Pendek',s:'07:00',e:'15:00',b:0,c:2}],pay:[]};
+const PAY={mode:'bulan',asas:0,rate:0,m:{n:1.5,o:1.5,r:2,p:3},el:0,po:0},KN={n:'hari biasa',o:'hari Off',r:'hari Rehat',p:'cuti umum'};
+const FIX=[{id:'off',k:'O',n:'Off',c:3},{id:'r',k:'R',n:'Rehat',c:4},{id:'cuti',n:'Cuti',c:5},{id:'mc',n:'MC',c:6}];
+// Jadual asal Group C: hari pertama pusingan ialah 1 Jun 2026
+const CYC=['7a','7a','7p','7p','off','r','a','7a','7a','7p','7p','off','r'],FROM='2026-06-01',TO='2027-12-31';
+const PH={'2026-06-01':'Hari Agong','2026-06-02':'Wesak (ganti)','2026-06-17':'Awal Muharram','2026-08-25':'Maulidur Rasul','2026-08-31':'Hari Merdeka','2026-09-16':'Hari Malaysia','2026-11-08':'Deepavali','2026-11-09':'Deepavali (ganti)','2026-12-25':'Krismas','2027-01-01':'Tahun Baru','2027-02-01':'Hari Wilayah','2027-02-07':'Tahun Baru Cina','2027-02-08':'Tahun Baru Cina hari ke-2','2027-02-24':'Nuzul Al-Quran','2027-03-10':'Hari Raya','2027-03-11':'Hari Raya hari ke-2','2027-05-01':'Hari Pekerja','2027-05-17':'Hari Raya Haji','2027-05-18':'Hari Raya Haji hari ke-2','2027-06-06':'Awal Muharram','2027-08-15':'Maulidur Rasul','2027-08-31':'Hari Merdeka','2027-09-16':'Hari Malaysia','2027-12-25':'Krismas'};
+const p2=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),mk=d=>key(d).slice(0,7);
+const D=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c||1)},plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const min=t=>{const[a,b]=t.split(':').map(Number);return a*60+b},num=n=>String(Math.round(n*100)/100);
+const long=d=>H[d.getDay()]+', '+d.getDate()+' '+B[d.getMonth()];
+let months={},cfg=structuredClone(DEF),ready=false,col=null,cur=new Date(),brush=null,undo=[],day=null,dayT=null,seq=[],draft=[],tt,problem='';
+cur=new Date(cur.getFullYear(),cur.getMonth(),1);
+const types=()=>[...cfg.types.filter(t=>!t.x),...FIX],type=id=>cfg.types.find(t=>t.id===id)||FIX.find(t=>t.id===id)||{id,n:'Shift',c:5};
+const css=t=>t.c<0?'--c:var(--off);--i:var(--ink)':`--c:${(P[t.c]||P[5])[0]};--i:${(P[t.c]||P[5])[1]}`;
+const mine=k=>months[k.slice(0,7)]?.[k.slice(8)];
+const base=k=>k>=FROM&&k<=TO?make(CYC[Math.round((D(k)-D(FROM))/864e5)%13]):undefined,get=k=>mine(k)||base(k);
+const span=r=>{const l=min(r.e)-min(r.s);return l>0?l:l+1440},work=r=>r.s?Math.max(0,span(r)-(r.b||0))/60:0;
+// Kadar disimpan ikut bulan mula, supaya naik gaji tak ubah bulan lama
+const payOf=m=>{const l=[...cfg.pay].sort((a,b)=>a.from<b.from?-1:1);return l.filter(x=>x.from<=m).pop()||l[0]||PAY};
+const kind=(k,t)=>PH[k]?'p':t==='r'?'r':t==='off'?'o':'n',mul=(k,r)=>r.m||payOf(k.slice(0,7)).m[kind(k,r.t)];
+const otPay=(k,r)=>Math.round((r.ot||0)*payOf(k.slice(0,7)).rate*mul(k,r)*100)/100,rm=n=>(n<0?'-':'')+'RM '+Math.abs(n).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const make=id=>{const t=type(id);return t.s?{t:id,s:t.s,e:t.e,b:t.b,ot:0,n:''}:{t:id,n:''}};
+
+// Simpanan: satu dokumen sebulan, satu tulisan pada satu masa bagi setiap dokumen
+const busy={},dirty=new Set();
+async function push(id){dirty.add(id);if(!col||busy[id])return;busy[id]=1;
+  try{while(dirty.has(id)){dirty.delete(id);await col.doc(id).set(structuredClone(id==='tetapan'?cfg:{days:months[id.slice(2)]||{}}))}if(!dirty.size)problem=''}
+  catch(e){dirty.add(id);problem='save'}
+  busy[id]=0;note()}
+function note(){const n=$('note');n.hidden=!problem;n.textContent={wait:'Belum dapat sambung ke simpanan. Masih mencuba.',none:'Simpanan tak tersedia dalam paparan ini. Perubahan akan hilang bila ditutup. Buka link ini dalam akaun Claude kau.',lost:'Sambungan simpanan terputus. Buka semula halaman ini sebelum ubah jadual.',save:'Ada perubahan yang belum tersimpan.'}[problem]||'';
+  if(problem==='save'){const b=document.createElement('button');b.textContent='Cuba lagi';b.onclick=()=>[...dirty].forEach(push);n.append(b)}}
+function change(ch,msg){ // ch: {tarikh: rekod|null}
+  if(!ready)return;const old={},ms=new Set();
+  for(const k in ch){const m=k.slice(0,7);old[k]=mine(k)||null;const c={...(months[m]||{})};if(ch[k])c[k.slice(8)]=ch[k];else delete c[k.slice(8)];months[m]=c;ms.add(m)}
+  if(msg){undo.push(old);if(undo.length>30)undo.shift();toast(msg,true)}
+  draw();ms.forEach(m=>push('b-'+m))}
+function toast(m,u){const t=$('toast');t.hidden=false;t.firstChild.textContent=m;t.lastChild.hidden=!u;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,6000)}
+$('toast').lastChild.onclick=()=>{const o=undo.pop();if(o){change(o);toast('Dah dikembalikan.',undo.length>0)}};
+
+function hero(){const n=new Date(),t0=plus(n,0),at=n.getHours()*60+n.getMinutes();$('hd').textContent='Group C. '+long(n)+(PH[key(n)]?'. Cuti umum: '+PH[key(n)]:'');
+  let on=null,nx=null;
+  for(let i=-1;i<62&&!nx;i++){const d=plus(t0,i),r=get(key(d));if(!r?.s)continue;const a=i*1440+min(r.s),z=a+span(r)+(r.ot||0)*60;if(a<=at&&at<z){if(!on)on={r,d,z}}else if(a>at)nx={r,d,a,i}}
+  const td=get(key(t0)),dur=m=>(m>=60?Math.floor(m/60)+' jam ':'')+(m%60?m%60+' minit':'');let t,h,s;
+  const next=nx&&`Seterusnya ${type(nx.r.t).n}, ${nx.i===0?'hari ini':nx.i===1?'esok':long(nx.d)} ${nx.r.s}.`;
+  if(!ready){h='Jadual shift';s='Sedang buka jadual kau.'}
+  else if(on){t=type(on.r.t);h='Tengah shift '+t.n;s=`Habis dalam ${dur(on.z-at)}.`}
+  else if(nx&&nx.i===0){t=type(nx.r.t);h=`${t.n} ${nx.r.s} hingga ${nx.r.e}`;s=`Mula dalam ${dur(nx.a-at)}.`}
+  else if(td){t=type(td.t);h=td.s?'Shift dah habis':t.n+' hari ini';s=next||'Belum ada shift seterusnya.'}
+  else if(nx){t=type(nx.r.t);h='Tiada shift hari ini';s=next}
+  else{h='Tiada jadual hari ini';s='Pilih shift di bawah kalendar, kemudian tekan tarikh.'}
+  $('ht').textContent=h;$('hs').textContent=s;$('hero').style.cssText=t?css(t):'';
+  const bl=[];for(const i of[-1,0]){const r=get(key(plus(t0,i)));if(r?.s){const a=i*1440+min(r.s),z=a+span(r)+(r.ot||0)*60,x=Math.max(0,a),y=Math.min(1440,z);if(y>x)bl.push(`<i style="left:${x/14.4}%;width:${(y-x)/14.4}%"></i>`)}}
+  $('bar').innerHTML=bl.join('')+`<b style="left:${at/14.4}%"></b>`}
+function draw(){hero();const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),pad=cur.getDay(),tk=key(new Date());
+  $('mt').textContent=B[m]+' '+y;
+  const foc=document.activeElement?.dataset?.k;
+  $('cal').innerHTML=[0,1,2,3,4,5,6].map(i=>`<span>${HS[i]}</span>`).join('')+'<span></span>'.repeat(pad)+Array.from({length:n},(_,i)=>{const k=mk(cur)+'-'+p2(i+1),r=get(k),t=r&&type(r.t);
+    return `<button data-k="${k}" ${ready?'':'disabled'} class="${k===tk?'now':''}" style="${t?css(t):''}" aria-label="${esc(long(D(k))+(t?', '+t.n+(r.s?' '+r.s+' hingga '+r.e:''):', kosong')+(PH[k]?', cuti umum '+PH[k]:'')+(r?.n?', ada nota':''))}"><strong>${i+1}${r?.n?'*':''}${PH[k]?'<u>PH</u>':''}</strong>${t?`<em class="k">${esc(t.k||t.n)}</em>`:''}${r?.ot?`<em>OT ${num(r.ot)}</em>`:t?.k?`<em>${esc(t.n)}</em>`:r?.s?`<em>${esc(r.s)}</em>`:''}</button>`}).join('');
+  if(foc)document.querySelector(`[data-k="${foc}"]`)?.focus({preventScroll:true});
+  $('hint').textContent=brush?(brush==='x'?'Tekan tarikh untuk kembali ke jadual asal.':`Tekan tarikh untuk isi ${type(brush).n}. Tekan ${type(brush).n} sekali lagi bila siap.`):'Tekan tarikh untuk isi OT, cuti atau nota (* tanda ada nota). Untuk tukar banyak hari, pilih shift di bawah dulu.';
+  $('chips').innerHTML=chips(types(),brush)+`<button data-t="x" aria-pressed="${brush==='x'}" class="chip" style="--c:var(--bg);--i:var(--ink);border-color:var(--line)">Jadual asal</button>`;
+  for(const b of['bPat','bCopy','bSet','bOT','bRate'])$(b).disabled=!ready;
+  const ds=all(n),cnt={};let h=0,ot=0,w=0,hp=0,op=0;const ps=Object.keys(PH).filter(k=>k.startsWith(mk(cur))),py=payOf(mk(cur)),ol=[];
+  $('ph').innerHTML=ps.map(k=>`<p><b>${+k.slice(8)} ${B[m]}</b> ${esc(PH[k])}</p>`).join('');
+  for(const[d,r]of ds){const k=mk(cur)+'-'+d;cnt[r.t]=(cnt[r.t]||0)+1;if(r.s){h+=work(r);w++;if(PH[k])hp++}if(r.ot){ot+=r.ot;op+=otPay(k,r);ol.push([k,r])}}
+  const asas=py.mode==='jam'?h*py.rate:py.asas,tot=asas+op+py.el-py.po,set=py.rate||py.asas;
+  $('st').textContent='Jumlah '+B[m];
+  $('gaji').innerHTML=set?`<p>Anggaran gaji</p><strong>${rm(tot)}</strong>`+[[py.mode==='jam'?`${num(h)} jam x ${rm(py.rate)}`:'Gaji asas',asas],[`OT ${num(ot)} jam`,op],...(py.el?[['Elaun',py.el]]:[]),...(py.po?[['Potongan',-py.po]]:[])].map(([a,b])=>`<div><span>${a}</span><b>${rm(b)}</b></div>`).join(''):'<p>Isi gaji dan kadar OT dulu, baru app boleh kira gaji bulan ini.</p>';
+  $('bRate').textContent=set?'Ubah gaji dan kadar':'Isi gaji dan kadar';
+  $('otl').innerHTML=ol.length?'<h3>OT ikut hari</h3>'+ol.map(([k,r])=>`<button data-k="${k}"><span>${HS[D(k).getDay()]} ${+k.slice(8)}</span><span>${num(r.ot)} jam x ${num(mul(k,r))}</span><b>${py.rate?rm(otPay(k,r)):''}</b></button>`).join(''):'<p class="fine">Belum ada OT bulan ini.</p>';
+  $('figs').innerHTML=[[num(h+ot),'jam kerja, termasuk OT'],[num(ot),'jam OT'],[w,'shift'],[hp,'shift pada cuti umum']].map(([a,b])=>`<div><strong>${a}</strong><span>${b}</span></div>`).join('');
+  const mx=Math.max(1,...Object.values(cnt));
+  $('bars').innerHTML=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([id,c])=>`<div class="br"><span>${esc((type(id).k?type(id).k+' ':'')+type(id).n)}</span><i style="${css(type(id))};width:${c/mx*100}%"></i><b>${c}</b></div>`).join('');
+  $('payn').textContent=set?'Anggaran ikut kadar yang kau isi. Bayaran tambahan untuk shift biasa pada cuti umum belum dikira.'+(py.mode==='jam'?' Cuti dan MC bergaji pun belum dikira.':''):''}
+const all=n=>Array.from({length:n},(_,i)=>[p2(i+1),get(mk(cur)+'-'+p2(i+1))]).filter(x=>x[1]);
+const chips=(l,sel)=>l.map(t=>`<button type="button" class="chip" data-t="${esc(t.id)}" aria-pressed="${t.id===sel}" style="${css(t)}">${esc(t.k?t.k+' '+t.n:t.n)}</button>`).join('');
+
+$('cal').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k||!ready)return;
+  if(!brush)return openDay(k);const o=brush==='x'?mine(k):get(k);
+  if(brush==='x'){if(o)change({[k]:null},D(k).getDate()+' '+B[D(k).getMonth()]+' ikut jadual asal.');return}
+  if(o?.t===brush)return;const r=make(brush);if(o){r.n=o.n||'';if(o.ot)r.ot=o.ot;if(o.m)r.m=o.m}
+  change({[k]:r},`${type(brush).n} pada ${D(k).getDate()} ${B[D(k).getMonth()]}.`)};
+$('chips').onclick=e=>{const t=e.target.closest('[data-t]')?.dataset.t;if(t){brush=brush===t?null:t;draw();document.querySelector(`#chips [data-t="${t}"]`)?.focus()}};
+const go=n=>{cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);draw()};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('today').onclick=()=>{const n=new Date();cur=new Date(n.getFullYear(),n.getMonth(),1);draw()};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+function dayUI(){$('dayChips').innerHTML=chips([...types(),...(dayT&&!types().some(t=>t.id===dayT)?[type(dayT)]:[])],dayT);$('dayW').hidden=!dayT||!!FIX.find(t=>t.id===dayT);otUI()}
+function otUI(){if(!day)return;const p=payOf(day.slice(0,7)),kd=kind(day,dayT),d=p.m[kd],o=+$('dO').value||0,m=+$('dM').value||d;$('dM').placeholder=num(d);
+  $('dP').textContent=!o?`Kadar ${KN[kd]} ialah ${num(d)} kali. Biar kosong kalau sama.`:p.rate?`${num(o)} jam x ${rm(p.rate)} x ${num(m)} = ${rm(Math.round(o*p.rate*m*100)/100)}`:'Isi gaji sejam dalam Tetapan untuk lihat bayaran OT.'}
+$('dO').oninput=$('dM').oninput=otUI;
+function openDay(k){day=k;const r=get(k);dayT=r?.t||null;$('dayT').textContent=long(D(k))+(PH[k]?' ('+PH[k]+')':'');$('dS').value=r?.s||'';$('dE').value=r?.e||'';$('dB').value=r?.b??'';$('dO').value=r?.ot||'';$('dM').value=r?.m||'';$('dN').value=r?.n||'';$('dayErr').textContent='';$('dayDel').hidden=!mine(k);dayUI();$('dDay').showModal()}
+$('dayChips').onclick=e=>{const t=e.target.closest('[data-t]')?.dataset.t;if(!t)return;dayT=t;const r=make(t);if(r.s){$('dS').value=r.s;$('dE').value=r.e;$('dB').value=r.b}dayUI()};
+$('dayDel').onclick=()=>{$('dDay').close();change({[day]:null},'Kembali ke jadual asal.')};
+$('fDay').onsubmit=e=>{e.preventDefault();const er=m=>$('dayErr').textContent=m;if(!dayT)return er('Pilih jenis shift dulu.');
+  let r={t:dayT,n:$('dN').value.trim(),ot:+$('dO').value||0};if(r.ot&&+$('dM').value)r.m=+$('dM').value;
+  if(!$('dayW').hidden){r={...r,s:$('dS').value,e:$('dE').value,b:+$('dB').value||0};if(!r.s||!r.e)return er('Isi waktu mula dan habis.');if(r.b>=span(r))return er('Waktu rehat lebih panjang daripada shift.')}
+  $('dDay').close();change({[day]:r},r.ot&&payOf(day.slice(0,7)).rate?'Disimpan. OT '+rm(otPay(day,r))+'.':'Disimpan.')};
+
+function plan(){const s=$('pS').value,w=Math.min(52,Math.max(0,Math.floor(+$('pW').value)||0)),o={};if(!s||!seq.length)return o;
+  for(let i=0;i<w*7;i++){const k=key(plus(D(s),i)),r=mine(k);if(r&&(!$('pO').checked||r.t==='cuti'||r.t==='mc'))continue;o[k]=make(seq[i%seq.length])}return o}
+const pres=()=>{const a=cfg.types.filter(t=>!t.x).map(t=>t.id),r=(x,n)=>Array(n).fill(x),out=[];if(CYC.every(t=>types().some(x=>x.id===t)))out.push(['Group C, 13 hari',CYC]);
+  if(a[0])out.push([`5 ${type(a[0]).n}, 2 off`,[...r(a[0],5),...r('off',2)]]);return out};
+function patUI(){$('seq').innerHTML=seq.map((t,i)=>`<button type="button" class="chip" data-i="${i}" style="${css(type(t))}" aria-label="Buang hari ${i+1}, ${esc(type(t).n)}">${esc(type(t).n)} &#215;</button>`).join('')||'<span class="fine">Belum ada.</span>';
+  const n=Object.keys(plan()).length;$('patGo').disabled=!n;const s=$('pS').value,w=Math.min(52,Math.floor(+$('pW').value)||0);
+  $('patP').textContent=seq.length&&s&&w>0?`${n} hari akan diisi, dari ${long(D(s))} hingga ${long(plus(D(s),w*7-1))}. Pusingan berulang setiap ${seq.length} hari.`:'Pilih turutan, hari pertama dan bilangan minggu.'}
+function openPat(){$('pre').innerHTML=pres().map((x,i)=>`<button type="button" data-p="${i}">${esc(x[0])}</button>`).join('');$('patAdd').innerHTML=chips([...cfg.types.filter(t=>!t.x),FIX[0],FIX[1]]);if(!$('pS').value)$('pS').value=key(new Date());patUI();$('dPat').showModal()}
+$('bPat').onclick=openPat;
+$('otl').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(k)openDay(k)};
+$('bOT').onclick=()=>{const n=new Date(),y=plus(n,-1),r=get(key(y));const late=r?.s&&min(r.s)+span(r)+(r.ot||0)*60-1440>n.getHours()*60+n.getMinutes(),d=late?y:n;cur=new Date(d.getFullYear(),d.getMonth(),1);draw();openDay(key(d));$('dO').focus()};
+$('pre').onclick=e=>{const i=e.target.dataset.p;if(i){seq=[...pres()[i][1]];patUI()}};
+$('patAdd').onclick=e=>{const t=e.target.dataset.t;if(t&&seq.length<60){seq.push(t);patUI()}};
+$('seq').onclick=e=>{const b=e.target.closest('[data-i]');if(b){seq.splice(+b.dataset.i,1);patUI()}};
+for(const i of['pS','pW','pO'])$(i).oninput=patUI;
+$('fPat').onsubmit=e=>{e.preventDefault();const o=plan(),n=Object.keys(o).length;if(!n)return;$('dPat').close();cur=D($('pS').value.slice(0,7));change(o,n+' hari dah diisi.')};
+
+function setUI(){$('types').innerHTML=draft.map((t,i)=>t.x?'':`<div class="ty" data-i="${i}"><button type="button" class="chip" data-a="c" style="${css(t)}" aria-label="Tukar warna ${esc(t.n)}">&nbsp;</button><input id="ty-n-${i}" data-f="n" maxlength="14" aria-label="Nama shift" value="${esc(t.n)}"><button type="button" data-a="x" aria-label="Buang ${esc(t.n)}">&#215;</button><div class="g3"><label>Mula<input id="ty-s-${i}" type="time" data-f="s" value="${esc(t.s)}"></label><label>Habis<input id="ty-e-${i}" type="time" data-f="e" value="${esc(t.e)}"></label><label>Rehat (min)<input id="ty-b-${i}" type="number" min="0" max="600" inputmode="numeric" data-f="b" value="${esc(t.b)}"></label></div></div>`).join('')}
+$('bSet').onclick=()=>{draft=structuredClone(cfg.types);const p=payOf(mk(cur));$('payF').textContent=`Dipakai mulai ${B[cur.getMonth()]} ${cur.getFullYear()}. Bulan sebelum itu kekal ikut kadar lama kalau dah diisi.`;$('sG').value=p.mode;$('sA').value=p.asas||'';$('sR').value=p.rate||'';for(const x of'norp')$('sM'+x).value=p.m[x];$('sE').value=p.el||'';$('sP').value=p.po||'';$('lA').hidden=p.mode==='jam';$('setErr').textContent='';setUI();$('dSet').showModal()};
+$('bRate').onclick=()=>$('bSet').click();$('sG').onchange=()=>$('lA').hidden=$('sG').value==='jam';
+$('types').oninput=e=>{const f=e.target.dataset.f;if(f)draft[e.target.closest('.ty').dataset.i][f]=f==='b'?+e.target.value||0:e.target.value};
+$('types').onclick=e=>{const a=e.target.dataset.a;if(!a)return;const t=draft[e.target.closest('.ty').dataset.i];if(a==='c'){t.c=(t.c+1)%P.length;e.target.style.cssText=css(t)}else{t.x=1;setUI()}};
+$('addT').onclick=()=>{draft.push({id:'j'+Date.now().toString(36),n:'Shift baru',s:'09:00',e:'18:00',b:60,c:5});setUI()};
+$('fSet').onsubmit=e=>{e.preventDefault();const l=draft.filter(t=>!t.x),er=m=>$('setErr').textContent=m;
+  if(!l.length)return er('Simpan sekurang-kurangnya satu jenis shift.');
+  for(const t of l){t.n=t.n.trim();if(!t.n||!t.s||!t.e)return er('Setiap shift perlu nama, waktu mula dan waktu habis.');if(t.b>=span(t))return er(`Rehat ${t.n} lebih panjang daripada shift.`)}
+  const v=i=>+$(i).value||0,from=mk(cur);cfg={types:draft,pay:[...cfg.pay.filter(x=>x.from!==from),{from,mode:$('sG').value,asas:v('sA'),rate:v('sR'),m:Object.fromEntries([...'norp'].map(x=>[x,v('sM'+x)||PAY.m[x]])),el:v('sE'),po:v('sP')}]};if(brush&&!types().some(t=>t.id===brush))brush=null;seq=seq.filter(i=>types().some(t=>t.id===i));$('dSet').close();draw();push('tetapan');toast('Tetapan disimpan.')};
+
+$('bCopy').onclick=async()=>{const ds=all(new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate());if(!ds.length)return toast('Bulan ini masih kosong.');
+  const tx='Jadual '+B[cur.getMonth()]+' '+cur.getFullYear()+'\n'+ds.map(([d,r])=>`${HS[D(mk(cur)+'-'+d).getDay()]} ${+d}: ${(type(r.t).k?type(r.t).k+' ':'')+type(r.t).n}${r.s?' '+r.s+'-'+r.e:''}${r.ot?' (OT '+num(r.ot)+' jam)':''}`).join('\n');
+  try{await navigator.clipboard.writeText(tx);toast('Jadual disalin. Boleh tampal dalam WhatsApp.')}catch(e){toast('Telefon tak benarkan salin dari halaman ini.')}};
+
+// Kekalkan borang yang sedang diisi bila versi baru dimuatkan
+const F=['dS','dE','dB','dO','dN','pS','pW','sG','sA','sR','sMn','sMo','sMr','sMp','sE','sP','dM'];let held=null;
+window.claude?.hot?.snapshot?.(()=>({cur:key(cur),brush,day,dayT,seq,draft,po:$('pO').checked,open:document.querySelector('dialog[open]')?.id,f:F.map(i=>$(i).value)}));
+function resume(){const s=held;held=null;if(!s?.f)return;cur=D(s.cur);brush=s.brush;draw();if(!s.open)return;
+  if(s.open==='dDay'&&s.day)openDay(s.day);if(s.open==='dPat')openPat();if(s.open==='dSet')$('bSet').click();
+  dayT=s.dayT;seq=s.seq||[];draft=s.draft||[];F.forEach((i,n)=>$(i).value=s.f[n]);$('pO').checked=s.po;dayUI();patUI();setUI();$('lA').hidden=$('sG').value==='jam'}
+function start(s){held=s?.f?s:null;draw();connect()}
+async function connect(){const slow=setTimeout(()=>{if(!ready){problem='wait';note()}},10000);let db=null,uid=null;
+  try{const u=await window.claude?.use?.('user');db=await window.claude?.use?.('db');uid=await u?.id()}catch(e){}
+  if(!window.claude)try{const K='jadual-shift',S=()=>JSON.parse(localStorage.getItem(K)||'{}');let cb;S();uid='saya';
+    const fire=()=>cb({metadata:{fromCache:false},docs:Object.entries(S()).map(([id,v])=>({id,data:()=>v,metadata:{}}))});
+    db={collection:()=>({onSnapshot:f=>{cb=f;fire()},doc:id=>({set:async v=>localStorage.setItem(K,JSON.stringify({...S(),[id]:v}))})})}}catch(e){db=null}
+  if(!db||!uid){clearTimeout(slow);problem='none';ready=true;note();draw();resume();return}
+  col=db.collection('data/users/'+uid);
+  col.onSnapshot(q=>{if(q.metadata.fromCache&&!ready)return;
+    for(const d of q.docs){if(dirty.has(d.id)||busy[d.id]||d.metadata.hasPendingWrites)continue;const v=structuredClone(d.data());if(d.id==='tetapan'){if(Array.isArray(v.types))cfg={types:v.types,pay:v.pay||(v.rate?[{...PAY,from:FROM.slice(0,7),mode:'jam',rate:v.rate,m:{...PAY.m,n:v.mult||1.5}}]:[])}}else if(d.id.startsWith('b-'))months[d.id.slice(2)]=v.days||{}}
+    if(!q.metadata.fromCache){clearTimeout(slow);if(problem==='wait')problem='';ready=true;note()}
+    draw();if(ready)resume()},()=>{clearTimeout(slow);ready=false;problem='lost';note();draw()})}
+setInterval(hero,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script></body></html>
