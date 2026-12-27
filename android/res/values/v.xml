@@ -1,7 +1,7 @@
 <resources>
-  <string name="app_name">Work Shift</string>
+  <string name="app_name">Work Shift WP2</string>
   <color name="latar">#ECECEA</color>
-  <color name="ic_bg">#111112</color>
+  <color name="ic_bg">#FFFFFF</color>
   <style name="App" parent="@android:style/Theme.DeviceDefault.Light">
     <item name="android:windowNoTitle">true</item>
     <item name="android:windowActionBar">false</item>
