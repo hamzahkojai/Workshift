@@ -9,7 +9,7 @@ Semua kod ada dalam `index.html`. Buka fail itu dalam browser untuk guna app.
 
 Bayaran OT = jam OT x gaji sejam x kadar. Kadar disimpan ikut tempoh gaji, jadi kadar baru tidak mengubah tempoh sebelumnya.
 
-Warna app boleh ditukar di butang Warna: tema nude atau bright, atau setiap warna sendiri. Tema disimpan bersama tetapan.
+Warna app boleh ditukar di Tetapan > Warna app: tema nude atau bright, atau setiap warna sendiri. Tema disimpan bersama tetapan.
 
 Elaun shift dikira untuk setiap shift dalam tempoh gaji (asal: 7A RM 2.50, 7P RM 8.50) dan boleh diubah dalam Tetapan.
 
