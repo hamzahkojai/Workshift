@@ -6,6 +6,8 @@ cd "$(dirname "$0")"
 BT="$SDK/build-tools/35.0.0"; JAR="$SDK/platforms/android-35/android.jar"; W=$(mktemp -d); OUT=$(realpath -m "$1")
 mkdir -p "$W/assets" "$W/c"
 cp *.woff2 "$W/assets/"
+# Nama ahli pasukan (tiada dalam repo). Tanpa fail ini, nama diisi dalam app
+if [ -f ../pasukan.js ]; then cp ../pasukan.js "$W/assets/"; fi
 # Fon dibawa dalam app supaya jalan tanpa internet
 python3 - ../index.html "$W/assets/index.html" <<'P'
 import re,sys

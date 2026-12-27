@@ -40,13 +40,13 @@ public class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 String url = r.getUrl().toString();
                 String name = url.equals(ORIGIN) ? "index.html" : null;
-                for (String f : new String[] {"outfit.woff2"}) {
+                for (String f : new String[] {"outfit.woff2", "pasukan.js"}) {
                     if (url.equals(ORIGIN + f)) name = f;
                 }
                 try {
                     if (name != null) {
-                        return new WebResourceResponse(name.endsWith("html") ? "text/html" : "font/woff2",
-                                name.endsWith("html") ? "utf-8" : null, getAssets().open(name));
+                        return new WebResourceResponse(name.endsWith("html") ? "text/html" : name.endsWith("js") ? "text/javascript" : "font/woff2",
+                                name.endsWith("woff2") ? null : "utf-8", getAssets().open(name));
                     }
                 } catch (IOException e) {
                     // jawapan kosong di bawah

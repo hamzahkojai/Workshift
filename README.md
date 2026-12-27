@@ -1,6 +1,6 @@
 # Workshift
 
-App jadual shift Group C (pusingan 13 hari, Jun 2026 hingga Disember 2027), dengan OT harian dan anggaran gaji bulanan.
+App jadual shift Group 1, 2 dan 3 (pusingan 13 hari, Jun 2026 hingga Disember 2027), dengan OT harian dan anggaran gaji bulanan.
 
 Semua kod ada dalam `index.html`. Buka fail itu dalam browser untuk guna app.
 
@@ -16,6 +16,8 @@ Elaun shift dikira untuk setiap shift dalam tempoh gaji (asal: 7A RM 2.50, 7P RM
 Gaji dikira ikut tempoh gaji (contoh: November ialah 8 Nov hingga 4 Dis), bukan bulan kalendar. Tarikh tempoh yang belum diisi ialah anggaran. Gaji masuk 27hb, atau hari bekerja sebelumnya kalau 27hb jatuh pada Sabtu, Ahad atau cuti umum.
 
 ## App Android
+
+Bila nak cuti, app tunjuk group mana boleh cover: yang Off, Rehat, atau boleh swap shift, dengan rehat sekurang-kurangnya 8 jam. Nama ahli pasukan diisi dalam Tetapan. Senarai nama asal (`pasukan.js`) sengaja tidak disimpan dalam repo ini.
 
 Folder `android/` membungkus `index.html` sebagai app yang jalan tanpa internet. `android/build.sh` membina APK. Kunci tandatangan tidak disimpan dalam repo ini, dan kunci yang sama mesti dipakai untuk setiap versi baru supaya telefon boleh update tanpa buang data. Naikkan `versionCode` dalam `AndroidManifest.xml` untuk setiap versi.
 
