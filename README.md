@@ -25,6 +25,10 @@ Setiap group ada rekod sendiri (cuti, cover, swap dan OT), jadi tukar group tida
 
 Masuk ganti kawan: tekan hari Off atau Rehat, pilih "Cover for someone", kemudian pilih nama. Semua jam shift itu dikira OT ikut kadar hari Off atau Rehat, dan elaun shift dikira.
 
+Department FAL atau FAG dipilih masa mula-mula buka app, atau dalam Settings. Kedua-duanya ikut pusingan Group 1, 2 dan 3 yang sama, tetapi senarai nama dan rekodnya berasingan.
+
+Elaun bulanan: attendance (asal RM 150), transport (asal RM 200) dan lain-lain. Semuanya boleh diubah dalam Settings.
+
 ## App Android
 
 Bila nak cuti, app tunjuk siapa boleh cover dan simpan nama yang dipilih. Orang Off masuk 7P dan orang Rehat masuk 7A. Kalau shift yang kosong itu bukan yang dia masuk, seorang dari shift lain pindah, supaya tiada shift yang kurang orang. Pada hari shift pendek (A, B, C), dua group lain masuk 7A dan 7P. Setiap orang ada rehat sekurang-kurangnya 8 jam. Nama ahli pasukan diisi dalam Tetapan. Senarai nama asal (`pasukan.js`) sengaja tidak disimpan dalam repo ini.
