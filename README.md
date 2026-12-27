@@ -21,6 +21,10 @@ Nama orang yang cover ditulis di bawah hari cuti dalam kalendar, dengan warna sh
 
 Swap shift: tekan satu hari kerja, pilih 7A atau 7P, kemudian pilih nama kawan. App tukar satu block sekali (biasanya 2 hari), dan hanya tunjuk swap yang memberi kedua-dua orang rehat sekurang-kurangnya 8 jam.
 
+Setiap group ada rekod sendiri (cuti, cover, swap dan OT), jadi tukar group tidak mencampurkan data. Rekod lama daripada versi sebelum 2.3 diasingkan sekali masa app dibuka, dan salinan asalnya dibiarkan.
+
+Masuk ganti kawan: tekan hari Off atau Rehat, pilih "Cover for someone", kemudian pilih nama. Semua jam shift itu dikira OT ikut kadar hari Off atau Rehat, dan elaun shift dikira.
+
 ## App Android
 
 Bila nak cuti, app tunjuk siapa boleh cover dan simpan nama yang dipilih. Orang Off masuk 7P dan orang Rehat masuk 7A. Kalau shift yang kosong itu bukan yang dia masuk, seorang dari shift lain pindah, supaya tiada shift yang kurang orang. Pada hari shift pendek (A, B, C), dua group lain masuk 7A dan 7P. Setiap orang ada rehat sekurang-kurangnya 8 jam. Nama ahli pasukan diisi dalam Tetapan. Senarai nama asal (`pasukan.js`) sengaja tidak disimpan dalam repo ini.
