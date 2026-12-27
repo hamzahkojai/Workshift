@@ -85,7 +85,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:16px}
 .seg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--f);border-radius:99px;padding:4px}.seg button{position:relative;background:none}.seg::before{content:"";position:absolute;inset:4px 50% 4px 4px;border-radius:99px;background:var(--sel);transition:transform .45s var(--sp)}.seg[data-at=bright]::before{transform:translateX(100%)}.seg [aria-pressed=true]{color:var(--seli)}
 .g3s{margin-top:16px;grid-template-columns:repeat(3,1fr)}.g3s::before{inset:4px calc(200%/3) 4px 4px;width:calc((100% - 8px)/3)}.g3s[data-at="2"]::before{transform:translateX(100%)}.g3s[data-at="3"]::before{transform:translateX(200%)}.g3s button{padding:8px 4px}
 #gI{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}#gI button{flex:none}
-#dC h3{font-size:18px}.cv{display:grid;gap:4px}.cv ul{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:6px}.cv li{background:var(--f);border-radius:16px;padding:10px 14px}.cv b{font-weight:500}.cv.no li{background:none;padding:0;color:var(--soft)}
+#dC h3{font-size:18px}.cv{display:grid;gap:8px}.cv>div{display:grid;gap:6px}.cv b{font-weight:500}.cv button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;border-radius:18px;text-align:left;font-weight:400}.cv button::after{content:"";flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--f2)}.cv [aria-pressed=true]{background:var(--sel);color:var(--seli);font-weight:500}.cv [aria-pressed=true]::after{width:6px;height:12px;margin-right:7px;border-radius:0;box-shadow:none;border:solid;border-width:0 2.500px 2.500px 0;transform:rotate(45deg) translate(-2px,-2px)}
 .gul{display:flex;gap:10px;overflow-x:auto;margin:0 -18px;padding:4px 18px;scrollbar-width:none}.gul::-webkit-scrollbar{display:none}.gul>*{flex:none}
 .tm{width:104px;padding:0 0 4px;background:none;border-radius:26px;font-size:14px;display:grid;gap:6px}.tm i{position:relative;display:block;height:104px;border-radius:26px;background:var(--b);box-shadow:inset 0 0 0 1px #8883}.tm i::before{content:"";position:absolute;inset:14px 14px 48px;border-radius:14px;background:var(--d)}.tm i::after{content:"";position:absolute;left:14px;bottom:14px;width:46px;height:24px;border-radius:99px;background:var(--a)}.tm[aria-pressed=true] i{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ac)}
 .wn{display:grid;justify-items:center;gap:6px;width:72px;padding:4px 0;border-radius:20px;background:none;font-size:13px;line-height:1.2;color:var(--soft)}.wn i{width:46px;height:46px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px #8885}.wn[aria-pressed=true]{color:var(--ink)}.wn[aria-pressed=true] i{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ac)}
@@ -229,11 +229,17 @@ const base=(k,g=lihat||cfg.grp)=>k>=FROM&&k<=TO?make(PUS[g][Math.round((D(k)-D(F
 const sahG=g=>[1,2,3].includes(+g)?+g:3,normOrg=o=>o&&typeof o==='object'?Object.fromEntries([1,2,3].map(g=>[g,(Array.isArray(o[g])?o[g]:[]).filter(x=>typeof x==='string'&&x.trim()).slice(0,60).map(x=>x.trim().slice(0,60))])):undefined;
 const ahli=g=>(cfg.org||normOrg(window.PASUKAN)||{})[g]||[];
 const tambahPendek=()=>{const t=PENDEK.find(x=>PUS[cfg.grp].includes(x.id));if(t&&!cfg.types.some(x=>x.id===t.id))cfg.types.push({...t})};
-// Siapa boleh cover: group yang Off atau Rehat hari itu, atau yang boleh swap daripada shift lain, dengan rehat sekurang-kurangnya 8 jam sebelum dan selepas
-function cover(k,r){const a=min(r.s),z=a+span(r);return[1,2,3].filter(g=>g!==cfg.grp).flatMap(g=>{const b=base(k,g);if(!b||b.t===r.t)return[];let p=-1e6,n=1e6;
-  for(let i=1;i<5;i++){const x=base(geser(k,-i),g),y=base(geser(k,i),g);if(x?.s&&p===-1e6)p=min(x.s)+span(x)-i*1440;if(y?.s&&n===1e6)n=min(y.s)+i*1440}
-  const j=m=>p2(Math.floor(((m%1440)+1440)%1440/60))+':'+p2(((m%1440)+1440)%60);
-  return[{g,t:type(b.t).n,sw:b.s?`${type(b.t).k} ke ${type(r.t).k||type(r.t).n}`:'',ok:a-p>=480&&n-z>=480,kenapa:a-p<480?`Shift dia sebelum tu habis pukul ${j(p)}, jadi rehat tak cukup.`:n-z<480?`Shift dia lepas tu mula pukul ${j(n)}, jadi rehat tak cukup.`:''}]})}
+// Cukup rehat: sekurang-kurangnya 8 jam selepas shift sebelumnya dan sebelum shift seterusnya
+function rehat(k,g,r){const a=min(r.s),z=a+span(r);let p=-1e6,n=1e6;for(let i=1;i<5;i++){const x=base(geser(k,-i),g),y=base(geser(k,i),g);if(x?.s&&p===-1e6)p=min(x.s)+span(x)-i*1440;if(y?.s&&n===1e6)n=min(y.s)+i*1440}return a-p>=480&&n-z>=480}
+// Cara cover: orang Off atau Rehat masuk terus, atau dia masuk shift lain dan orang shift itu pindah ke shift yang kosong.
+// Pulangkan langkah {g: group, h: keadaan asal, m: apa yang dia buat}, seorang untuk setiap langkah
+function cover(k,r){const kod=x=>type(x.t).k||type(x.t).n,l=[1,2,3].filter(g=>g!==cfg.grp).map(g=>({g,b:base(k,g)})).filter(x=>x.b),off=l.filter(x=>!x.b.s),kerja=l.filter(x=>x.b.s&&x.b.t!==r.t);
+  for(const x of off)if(rehat(k,x.g,r))return[{g:x.g,h:type(x.b.t).n,m:'masuk '+kod(r)}];
+  for(const x of off)for(const y of kerja)if(rehat(k,x.g,y.b)&&rehat(k,y.g,r))return[{g:x.g,h:type(x.b.t).n,m:'masuk '+kod(y.b)},{g:y.g,h:kod(y.b),m:`pindah ${kod(y.b)} ke ${kod(r)}`}];
+  if(!off.length)for(const y of kerja)if(rehat(k,y.g,r))return[{g:y.g,h:kod(y.b),m:`pindah ${kod(y.b)} ke ${kod(r)}`,kurang:kod(y.b)}];
+  return[]}
+const normCv=c=>Array.isArray(c)?c.filter(x=>x&&typeof x.n==='string'&&x.n&&typeof x.m==='string').slice(0,3).map(x=>({g:sahG(x.g),n:x.n.slice(0,60),m:x.m.slice(0,40)})):[];
+const ayatCv=c=>normCv(c).map(x=>`${x.n} ${x.m}`).join(', ');
 const span=r=>{const l=min(r.e)-min(r.s);return l>0?l:l+1440},work=r=>r.s?Math.max(0,span(r)-(r.b||0))/60:0;
 // Kadar disimpan ikut bulan mula, supaya naik gaji tak ubah bulan lama
 // Tempoh gaji: nama bulan -> {s: buka, e: tutup, g: gaji masuk}. Yang belum diisi dianggar daripada tempoh terdekat
@@ -305,7 +311,7 @@ function draw(){tc={};warna();kiraBawa();hero();gp||=tempohHari(key(new Date()))
   $('mt').textContent=view==='gaji'?B[+gp.slice(5)-1]+' '+gp.slice(0,4):B[m]+' '+y;
   const foc=document.activeElement?.dataset?.k;
   $('cal').innerHTML=[0,1,2,3,4,5,6].map(i=>`<span>${HS[i]}</span>`).join('')+'<span></span>'.repeat(pad)+Array.from({length:n},(_,i)=>{const k=mk(cur)+'-'+p2(i+1),r=get(k),t=r&&type(r.t),c=(pad+i)%7,sm=(d,ok)=>ok&&t&&get(mk(cur)+'-'+p2(i+1+d))?.t===r.t;
-    return `<button data-k="${k}" ${ready?'':'disabled'} class="${k===tk?'now ':''}${isPH(k,r)?'ph ':''}${pick?.has(k)?'pick ':''}${sm(-1,c>0&&i>0)?'sb ':''}${sm(1,c<6&&i<n-1)?'sa':''}" ${pick?`aria-pressed="${pick.has(k)}" `:''}style="${t?css(t):''}" aria-label="${esc(long(D(k))+(t?', '+t.n+(r.s?' '+r.s+' hingga '+r.e:''):', kosong')+(isPH(k,r)?', cuti umum '+esc(autoPH(k)):'')+(r?.n?', ada nota':''))}"><strong>${i+1}${r?.n?'*':''}</strong>${isPH(k,r)?'<u>PH</u>':''}${t?`<em class="k">${esc(t.k||t.n)}</em>`:''}${r?.ot?`<em class="ot">OT ${num(r.ot)}</em>`:t?.k?`<em>${esc(t.n)}</em>`:r?.s?`<em>${esc(r.s)}</em>`:''}</button>`}).join('');
+    return `<button data-k="${k}" ${ready?'':'disabled'} class="${k===tk?'now ':''}${isPH(k,r)?'ph ':''}${pick?.has(k)?'pick ':''}${sm(-1,c>0&&i>0)?'sb ':''}${sm(1,c<6&&i<n-1)?'sa':''}" ${pick?`aria-pressed="${pick.has(k)}" `:''}style="${t?css(t):''}" aria-label="${esc(long(D(k))+(t?', '+t.n+(r.s?' '+r.s+' hingga '+r.e:''):', kosong')+(isPH(k,r)?', cuti umum '+esc(autoPH(k)):'')+(r?.n?', ada nota':''))}"><strong>${i+1}${r?.n?'*':''}</strong>${isPH(k,r)?'<u>PH</u>':''}${t?`<em class="k">${esc(t.k||t.n)}</em>`:''}${r?.ot?`<em class="ot">OT ${num(r.ot)}</em>`:t?.k?`<em>${esc(t.n)}</em>`:r?.s?`<em>${esc(r.s)}</em>`:r?.cv?'<em>Cover</em>':''}</button>`}).join('');
   $('gS').dataset.at=lihat||cfg.grp;$('gS').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===(lihat||cfg.grp)));$('gI').hidden=!lihat;$('gI').firstChild.textContent=`Tengok sahaja. Group kau ialah Group ${cfg.grp}.`;if(!pick){$('mPick').hidden=!!lihat;$('tray').hidden=!!lihat||view!=='jadual'}$('gS').hidden=!!pick;
   muat();if(foc)document.querySelector(`#cal [data-k="${foc}"]`)?.focus({preventScroll:true});
   $('hint').textContent=brush?(brush==='x'?'Tekan tarikh untuk kembali ke jadual asal.':`Tekan tarikh untuk isi ${type(brush).n}. Tekan ${type(brush).n} sekali lagi bila siap.`):'Pilih shift di bawah, kemudian tekan setiap tarikh dalam kalendar.';
@@ -313,7 +319,7 @@ function draw(){tc={};warna();kiraBawa();hero();gp||=tempohHari(key(new Date()))
   for(const b of['bTem','bPat','bCopy','bSet','bOT','bRate','bWar','gJadi'])$(b).disabled=!ready;
   const tp=tempoh(gp),ds=[],cnt={},gb=B[+gp.slice(5)-1];for(let k=tp.s;k<=tp.e;k=geser(k,1)){const x=get(k);if(x)ds.push([k,x])}
   let h=0,bi=0,ot=0,w=0,hp=0,op=0;const ps=[...Object.keys(PH),...Object.keys(bawa)].filter(k=>k.startsWith(mk(cur))).sort(),py=payOf(gp),ol=[];
-  $('ph').innerHTML=ps.map(k=>`<p><b>${+k.slice(8)} ${B[m]}</b> ${esc(autoPH(k))}${dari[k]?`. Hari Rehat, jadi dibawa ke ${pend(dari[k])}`:''}</p>`).join('');
+  $('ph').innerHTML=ps.map(k=>`<p><b>${+k.slice(8)} ${B[m]}</b> ${esc(autoPH(k))}${dari[k]?`. Hari Rehat, jadi dibawa ke ${pend(dari[k])}`:''}</p>`).join('')+(lihat?[]:all(n).filter(([,r])=>r.cv&&['cuti','mc'].includes(r.t))).map(([d,r])=>`<p><b>${+d} ${B[m]}</b> ${esc(type(r.t).n)}. Cover: ${esc(ayatCv(r.cv))}</p>`).join('');
   for(const[k,r]of ds){cnt[r.t]=(cnt[r.t]||0)+1;const j=work(r);if(r.s){w++;if(isPH(k,r))hp++}h+=Math.max(j,r.ot||0);bi+=Math.max(0,j-(r.ot||0));if(r.ot){ot+=r.ot;op+=otPay(k,r);ol.push([k,r])}else if(r.s&&isPH(k,r)&&k<=tk)ol.push([k,null])}
   const asas=py.mode==='jam'?bi*py.rate:py.asas,es=Object.entries(esOf(py)).filter(([i,x])=>x&&cnt[i]).map(([i,x])=>[`Elaun ${esc(type(i).k||type(i).n)}, ${cnt[i]} x ${rm(x)}`,cnt[i]*x]),tot=asas+op+es.reduce((a,x)=>a+x[1],0)+py.el-py.po,set=py.rate||py.asas;
   $('st').textContent='Ringkasan tempoh '+gb;
@@ -355,7 +361,7 @@ $('cal').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k||!rea
   if(pick){if(!get(k))return toast('Hari ini tiada shift. Isi shift dulu.');pick.has(k)?pick.delete(k):pick.add(k);pkUI();draw();return}
   if(!brush)return openDay(k);const o=brush==='x'?mine(k):get(k);
   if(brush==='x'){if(o)change({[k]:null},D(k).getDate()+' '+B[D(k).getMonth()]+' ikut jadual asal.');return}
-  if(o?.t===brush)return;const r=make(brush);if(o){r.n=o.n||'';if(o.ot)r.ot=o.ot;if(o.m)r.m=o.m;if(o.l)r.l=o.l;if(o.p!=null)r.p=o.p}
+  if(o?.t===brush)return;const r=make(brush);if(o){r.n=o.n||'';if(o.ot)r.ot=o.ot;if(o.m)r.m=o.m;if(o.l)r.l=o.l;if(o.p!=null)r.p=o.p;if(o.cv&&['cuti','mc'].includes(brush))r.cv=o.cv}
   change({[k]:r},`${type(brush).n} pada ${D(k).getDate()} ${B[D(k).getMonth()]}.`)};
 $('chips').onclick=e=>{const t=e.target.closest('[data-t]')?.dataset.t;if(t){brush=brush===t?null:t;draw();document.querySelector(`#chips [data-t="${t}"]`)?.focus()}};
 $('tray').ontoggle=()=>{if(!$('tray').open&&brush){brush=null;draw()}};
@@ -376,8 +382,12 @@ let ln=[],own=false; // baris OT [jam, kadar]; own = pengguna ubah sendiri
 const formRec=()=>({t:dayT,p:+$('dH').checked}),fixed=()=>!dayT||!!FIX.find(t=>t.id===dayT);
 const jamShift=()=>!fixed()&&$('dS').value&&$('dE').value?cents(work({s:$('dS').value,e:$('dE').value,b:+$('dB').value||0})):0;
 function dayUI(){$('dayChips').innerHTML=chips([...types(),...(dayT&&!types().some(t=>t.id===dayT)?[type(dayT)]:[])],dayT);$('dayW').hidden=fixed();covUI();resplit()}
-function covUI(){const m=mine(day),r=m?.s?m:base(day),c=$('dC');c.hidden=!(['cuti','mc'].includes(dayT)&&r?.s);if(c.hidden)return;const l=cover(day,r).sort((a,b)=>b.ok-a.ok||!!a.sw-!!b.sw);
-  c.innerHTML=`<div><h3>Siapa boleh cover</h3><p class="fine">Shift ${esc(type(r.t).n)}, ${esc(r.s)} hingga ${esc(r.e)}</p></div>`+(l.length?l.map(x=>`<div class="cv ${x.ok?'':'no'}"><b>Group ${x.g}, ${x.sw?'swap '+esc(x.sw):esc(x.t)+' hari ni'}</b>${x.ok?(ahli(x.g).length?`<ul>${ahli(x.g).map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'<p class="fine">Belum ada nama. Isi di Tetapan, Ahli pasukan untuk cover.</p>'):`<p class="fine">${x.kenapa}</p>`}</div>`).join('')+(l.some(x=>x.ok&&x.sw)?'<p class="fine">Bila swap, shift asal dia pula kurang seorang.</p>':'')+(l.some(x=>x.ok)?'<p class="fine">Ikut pusingan group. App tak tahu kalau dia dah cuti, MC atau tukar shift.</p>':'<p class="fine">Tiada group yang cukup rehat hari ini. Bincang dengan supervisor.</p>'):'<p class="fine">Tiada group lain dalam jadual hari ini.</p>')}
+let cv=[]; // orang yang dipilih untuk cover, seorang setiap langkah
+const covL=()=>{const m=mine(day),r=m?.s?m:base(day);return['cuti','mc'].includes(dayT)&&r?.s?{r,l:cover(day,r)}:null};
+function covUI(){const o=covL(),c=$('dC');c.hidden=!o;if(!o)return;const{r,l}=o,t=type(r.t);
+  c.innerHTML=`<div><h3>Pilih siapa cover</h3><p class="fine">Shift ${esc(t.n)}, ${esc(r.s)} hingga ${esc(r.e)}. ${l.length>1?'Perlu dua orang, supaya tiada shift yang kurang.':l.length?'Perlu seorang.':''}</p></div>`+(l.length?l.map((x,i)=>{const p=cv[i]?.n,n=[...new Set([...(p?[p]:[]),...ahli(x.g)])].sort((a,b)=>{const q=ahli(x.g);return q.indexOf(a)-q.indexOf(b)});
+    return`<div class="cv"><b>${l.length>1?i+1+'. ':''}Group ${x.g}, ${esc(x.h)}: ${esc(x.m)}</b>${n.length?`<div role="group" aria-label="Group ${x.g}, ${esc(x.m)}">${n.map(q=>`<button type="button" data-i="${i}" data-n="${esc(q)}" aria-pressed="${q===p}">${esc(q)}</button>`).join('')}</div>`:'<p class="fine">Belum ada nama. Isi di Tetapan, Ahli pasukan untuk cover.</p>'}${x.kurang?`<p class="fine">Semua group kerja hari ini, jadi shift ${esc(x.kurang)} akan kurang seorang.</p>`:''}</div>`}).join('')+'<p class="fine">Tekan nama, kemudian Simpan. Tanya dia dulu, sebab app tak tahu kalau dia dah cuti atau MC.</p>':'<p class="fine">App tak jumpa orang yang cukup rehat hari ini. Bincang dengan supervisor.</p>')}
+$('dC').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const i=+b.dataset.i,n=b.dataset.n,x=covL().l[i];cv[i]=cv[i]?.n===n?undefined:{g:x.g,n,m:x.m};covUI();$('dC').querySelectorAll(`[data-i="${i}"]`).forEach(q=>q.dataset.n===n&&q.focus())};
 function resplit(){if(!own)ln=split(day,formRec(),N($('dO').value,24));lnUI()}
 function lnUI(){$('otR').innerHTML=ln.length?'<div class="ln h"><span>Jam</span><span></span><span>Kadar (kali)</span></div>'+ln.map(([h,x],i)=>`<div class="ln" data-i="${i}"><input id="lh${i}" type="number" min="0" max="24" step="0.25" inputmode="decimal" aria-label="Jam OT baris ${i+1}" value="${h||''}"><span>x</span><input id="lx${i}" type="number" min="0" max="10" step="0.05" inputmode="decimal" aria-label="Kadar OT baris ${i+1}" value="${x||''}"><b></b><button type="button" aria-label="Buang baris ${i+1}">&#215;</button></div>`).join(''):'';lnSum()}
 function lnSum(){const p=payHari(day),j=jamShift(),t=ln.reduce((a,l)=>a+l[0],0);
@@ -390,7 +400,7 @@ for(const i of['dS','dE','dB'])$(i).oninput=lnSum;
 $('otR').oninput=e=>{const i=+e.target.closest('.ln').dataset.i,h=e.target.id[1]==='h';own=true;ln[i][h?0:1]=N(e.target.value,h?24:10);$('dO').value=cents(ln.reduce((a,l)=>a+l[0],0))||'';lnSum()};
 $('otR').onclick=e=>{if(!e.target.closest('button'))return;own=true;ln.splice(+e.target.closest('.ln').dataset.i,1);$('dO').value=cents(ln.reduce((a,l)=>a+l[0],0))||'';lnUI()};
 $('addL').onclick=()=>{if(ln.length>5)return;own=true;ln.push([0,0]);lnUI();$('lh'+(ln.length-1)).focus()};
-function openDay(k){day=k;const r=get(k),m=mine(k),ph=isPH(k,r);dayT=r?.t||null;$('dayT').textContent=long(D(k));$('dS').value=r?.s||'';$('dE').value=r?.e||'';$('dB').value=r?.b??'';$('dH').checked=ph;$('dayW').open=false;
+function openDay(k){day=k;const r=get(k),m=mine(k),ph=isPH(k,r);dayT=r?.t||null;$('dayT').textContent=long(D(k));$('dS').value=r?.s||'';$('dE').value=r?.e||'';$('dB').value=r?.b??'';$('dH').checked=ph;$('dayW').open=false;cv=[];{const o=covL();if(o)for(const x of normCv(r?.cv)){const i=o.l.findIndex(q=>q.g===x.g&&q.m===x.m);if(i>=0)cv[i]=x}}
   $('dO').value=r?.ot||(!m&&ph&&r?.s?cents(work(r)):'');own=!!(r?.l||r?.m);if(own)ln=structuredClone(lines(k,r));$('dN').value=r?.n||'';$('dayErr').textContent='';$('dayDel').hidden=!m;dayUI();$('dDay').showModal();$('dDay').scrollTop=0}
 $('dayChips').onclick=e=>{const t=e.target.closest('[data-t]')?.dataset.t;if(!t)return;dayT=t;const r=make(t);if(r.s){$('dS').value=r.s;$('dE').value=r.e;$('dB').value=r.b}dayUI()};
 $('dayDel').onclick=()=>{$('dDay').close();change({[day]:null},'Kembali ke jadual asal.')};
@@ -398,7 +408,8 @@ $('fDay').onsubmit=e=>{e.preventDefault();const er=m=>$('dayErr').textContent=m;
   const l=ln.filter(x=>x[0]>0),ot=cents(l.reduce((a,x)=>a+x[0],0));if(l.some(x=>!x[1]))return er('Isi kadar untuk setiap baris OT.');if(ot>24)return er('Jumlah OT tak boleh lebih 24 jam sehari.');
   let r={t:dayT,n:$('dN').value.trim(),ot};if($('dH').checked!==!!autoPH(day))r.p=+$('dH').checked;if(ot&&JSON.stringify(l)!==JSON.stringify(split(day,r,ot)))r.l=l;
   if(!$('dayW').hidden){r={...r,s:$('dS').value,e:$('dE').value,b:+$('dB').value||0};if(!r.s||!r.e)return er('Isi waktu mula dan habis.');if(r.b>=span(r))return er('Waktu rehat lebih panjang daripada shift.')}
-  $('dDay').close();change({[day]:r},r.ot&&payHari(day).rate?'Disimpan. OT '+rm(otPay(day,r))+'.':'Disimpan.')};
+  if(covL()&&cv.some(Boolean))r.cv=cv.filter(Boolean);
+  $('dDay').close();change({[day]:r},r.cv?'Disimpan. Cover: '+ayatCv(r.cv)+'.':r.ot&&payHari(day).rate?'Disimpan. OT '+rm(otPay(day,r))+'.':'Disimpan.')};
 
 function plan(){const s=$('pS').value,w=Math.min(52,Math.max(0,Math.floor(+$('pW').value)||0)),o={};if(!s||!seq.length)return o;
   for(let i=0;i<w*7;i++){const k=key(plus(D(s),i)),r=mine(k);if(r&&(!$('pO').checked||r.t==='cuti'||r.t==='mc'))continue;o[k]=make(seq[i%seq.length])}return o}
@@ -482,7 +493,7 @@ $('bExp').onclick=()=>{$('dMove').close();copy(JSON.stringify({app:'jadual-shift
 const T=/^([01]\d|2[0-3]):[0-5]\d$/;
 function readData(tx){const o=JSON.parse(tx);if(o.app!=='jadual-shift'||!o.months)throw 0;const days={};
   for(const m in o.months)if(/^20\d\d-(0[1-9]|1[0-2])$/.test(m))for(const d in o.months[m]){const x=o.months[m][d],k=m+'-'+d;if(!/^\d\d$/.test(d)||key(D(k))!==k||!x||typeof x.t!=='string')continue;
-    const y={t:x.t.slice(0,20),n:String(x.n||'').slice(0,300),ot:N(x.ot,24)};if(+x.m)y.m=N(x.m,10);if(x.p===0||x.p===1)y.p=x.p;if(Array.isArray(x.l)){const l=x.l.slice(0,6).filter(Array.isArray).map(q=>[N(q[0],24),N(q[1],10)]).filter(q=>q[0]&&q[1]);if(l.length){y.l=l;y.ot=N(cents(l.reduce((a,q)=>a+q[0],0)),24)}}if(T.test(x.s)&&T.test(x.e)){y.s=x.s;y.e=x.e;y.b=N(x.b,600)}days[k]=y}
+    const y={t:x.t.slice(0,20),n:String(x.n||'').slice(0,300),ot:N(x.ot,24)};if(+x.m)y.m=N(x.m,10);if(x.p===0||x.p===1)y.p=x.p;if(x.cv){const c=normCv(x.cv);if(c.length)y.cv=c}if(Array.isArray(x.l)){const l=x.l.slice(0,6).filter(Array.isArray).map(q=>[N(q[0],24),N(q[1],10)]).filter(q=>q[0]&&q[1]);if(l.length){y.l=l;y.ot=N(cents(l.reduce((a,q)=>a+q[0],0)),24)}}if(T.test(x.s)&&T.test(x.e)){y.s=x.s;y.e=x.e;y.b=N(x.b,600)}days[k]=y}
   const ty=(o.cfg?.types||[]).filter(t=>t&&typeof t.id==='string'&&t.n&&T.test(t.s)&&T.test(t.e)).map(t=>({id:t.id.slice(0,20),n:String(t.n).slice(0,14),s:t.s,e:t.e,b:N(t.b,600),c:N(t.c,7)|0,...(t.k?{k:String(t.k).slice(0,3)}:{}),...(t.x?{x:1}:{})}));
   const pay=(o.cfg?.pay||[]).filter(p=>p&&/^20\d\d-\d\d$/.test(p.from)).map(normPay);
   return{days,ty,pay,tempoh:normT(o.cfg?.tempoh),tema:o.cfg?.tema&&normTema(o.cfg.tema),grp:sahG(o.cfg?.grp),org:normOrg(o.cfg?.org)}}
