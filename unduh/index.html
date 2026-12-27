@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Work Shift for Android</title><meta name="description" content="Shift schedule, leave cover, OT and monthly pay in one app."><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#ECECEA">
+<meta property="og:title" content="Work Shift for Android"><meta property="og:description" content="Shift schedule, leave cover, OT and monthly pay in one app."><meta property="og:image" content="https://hamzahkojai.github.io/Workshift/ikon.png"><link rel="icon" href="ikon.png">
+<style>
+@font-face{font-family:Outfit;src:url(outfit.woff2);font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#ECECEA;color:#111;font:400 16px/1.5 Outfit,system-ui,sans-serif;padding:20px 16px 40px}
+main{max-width:940px;margin:auto;display:grid;gap:14px}
+header{display:flex;align-items:center;gap:12px;padding:0 4px 4px}header img{width:44px;height:44px;border-radius:13px}header b{font-weight:500;font-size:19px;margin-right:auto}
+h1,h2,p,ol{margin:0}h1{font-weight:500;font-size:clamp(36px,10vw,60px);line-height:1.02;letter-spacing:-.03em;text-wrap:balance}h2{font-weight:500;font-size:20px;line-height:1.25}
+.bh{background:#fbfaf8;border:0;border-radius:99px;padding:11px 18px;font:500 15px Outfit,system-ui,sans-serif;color:#111;cursor:pointer}
+.gelap{background:#111;color:#fff;border-radius:34px;overflow:hidden;display:grid;gap:26px;padding:30px 24px 0}
+.gelap>div{display:grid;gap:18px;justify-items:start;align-content:center}.gelap p{color:#c9c7c3;font-size:18px;max-width:34ch}
+.gelap figure{margin:0;justify-self:center;width:min(270px,78%);height:330px;overflow:hidden;border-radius:30px 30px 0 0;border:7px solid #2c2b2a;border-bottom:0}.gelap img{display:block;width:100%;height:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:12px 26px;border-radius:99px;background:#F2441A;color:#111;font-weight:500;font-size:18px;text-decoration:none}.btn:active{transform:scale(.98)}
+:focus-visible{outline:3px solid #F2441A;outline-offset:3px}.gelap :focus-visible{outline-color:#fff}
+.kad{background:#fbfaf8;border-radius:30px;padding:24px;display:grid;gap:12px;align-content:start}.kad p,.kad li{color:#55534f}.kad .btn{justify-self:start}
+ol{padding:0;list-style:none;display:grid;gap:12px;counter-reset:n}li{counter-increment:n;display:grid;grid-template-columns:30px 1fr;gap:12px}li::before{content:counter(n);width:30px;height:30px;border-radius:30px;background:#111;color:#fff;display:grid;place-items:center;font-size:14px;font-weight:500}
+footer{color:#55534f;font-size:14px;padding:6px 4px}
+@media(min-width:760px){body{padding:36px 28px}.gelap{grid-template-columns:1.15fr 1fr;padding:0 48px}.gelap figure{height:430px;margin-top:48px}.dua{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
+@media(max-width:759px){.dua{display:grid;gap:14px}}
+</style></head><body><main>
+<header><img src="ikon.png" alt=""><b>Work Shift</b><button class="bh" id="bh" type="button">Bahasa Melayu</button></header>
+<section class="gelap"><div><h1 data-ms="Jadual shift kau, dalam satu app">Your shifts, all in one app</h1>
+<p data-ms="Jadual ikut group, siapa cover masa cuti, OT dan gaji setiap bulan.">Your group's schedule, who covers your leave, OT and pay for each month.</p>
+<a class="btn" id="muat" href="WorkShift.apk" download data-ms="Muat turun untuk Android">Download for Android</a><small id="versi">@VERSI@</small></div>
+<figure><img src="app.png" width="720" height="1640" alt="The Schedule page of the app"></figure></section>
+<p class="kad" id="belum" hidden data-ms="App belum ada kat telefon ni. Install dulu, lepas tu tekan &quot;Masukkan nama team&quot;.">The app is not on this phone yet. Install it first, then tap "Add team names".</p>
+<div class="dua"><section class="kad"><h2 data-ms="Cara install">How to install</h2><ol>
+<li data-ms="Tekan butang muat turun, kemudian buka fail WorkShift.apk.">Tap the download button, then open the WorkShift.apk file.</li>
+<li data-ms="Kalau telefon tanya, benarkan browser kau install app. Android tanya sebab app ni tak datang dari Play Store.">If your phone asks, allow your browser to install apps. Android asks because this app is not from the Play Store.</li>
+<li data-ms="Tekan Install, kemudian buka Work Shift dan pilih group kau.">Tap Install, then open Work Shift and choose your group.</li></ol></section>
+<section class="kad" id="ada" hidden><h2 data-ms="Lepas install: masukkan nama team">After installing: add team names</h2><p data-ms="Baru kau boleh pilih siapa cover cuti kau atau swap dengan kau. Buat sekali sahaja.">This lets you pick who covers your leave or swaps with you. You only do it once.</p><a class="btn" id="team" data-ms="Masukkan nama team">Add team names</a><p data-ms="Nama ada dalam link kau sahaja, tidak disimpan di laman ni. Jangan hantar link ni kepada orang luar.">The names are only inside your link, not stored on this site. Please don't pass the link on outside the team.</p></section>
+<section class="kad" id="tiada"><h2 data-ms="Nama team">Team names</h2><p data-ms="Untuk pilih nama orang yang cover, minta link team dalam group kerja kau, buka link tu dan tekan &quot;Masukkan nama team&quot;.">To pick who covers you by name, ask in your work group for the team link, open it and tap "Add team names".</p></section>
+<section class="kad"><h2 data-ms="Update sendiri">Updates</h2><p data-ms="Bila ada versi baru, app akan beritahu. Tekan Update sekarang, rekod kau kekal.">The app tells you when a new version is out. Tap Update now and your records stay.</p></section></div>
+<footer data-ms="Untuk Android 8 ke atas. Rekod kau disimpan dalam telefon kau sahaja.">For Android 8 and newer. Your records are kept on your phone only.</footer>
+</main><script>
+const $=i=>document.getElementById(i),k=/[#&]t=([\w-]+)/.exec(location.hash)?.[1];
+$('ada').hidden=!k;$('tiada').hidden=!!k;$('belum').hidden=!/[?&]install=1/.test(location.search);
+if(k)$('team').href=`intent://team/${k}#Intent;scheme=workshift;package=my.workshift.app;S.browser_fallback_url=${encodeURIComponent(location.origin+location.pathname+'?install=1#t='+k)};end`;
+const T=[...document.querySelectorAll('[data-ms]')];T.forEach(e=>e.dataset.en=e.textContent);
+const bhs=b=>{T.forEach(e=>e.textContent=e.dataset[b]);document.documentElement.lang=b;$('bh').textContent=b==='en'?'Bahasa Melayu':'English';$('bh').onclick=()=>bhs(b==='en'?'ms':'en')};bhs('en');
+</script></body></html>

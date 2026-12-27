@@ -1,11 +1,16 @@
 package my.workshift.app;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.JavascriptInterface;
@@ -15,17 +20,28 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.security.PublicKey;
+import java.security.cert.CertificateFactory;
+import org.json.JSONObject;
 
-/** Memaparkan index.html dari dalam app. Tiada kebenaran internet. */
+/** Memaparkan index.html dari dalam app. Internet hanya untuk update (Kemas); halaman sendiri tidak dapat mengaksesnya. */
 public class MainActivity extends Activity {
     // Jangan tukar alamat ini: data pengguna disimpan di bawahnya.
     private static final String ORIGIN = "https://appassets.androidplatform.net/";
+    private static final String UPDATE = "https://raw.githubusercontent.com/hamzahkojai/Workshift/update/";
     private WebView web;
+    private Kemas kemas;
+    private volatile String pasukanBaru = "";
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        kemas = bukaKemas();
+        if (state == null) terima(getIntent());
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -44,8 +60,13 @@ public class MainActivity extends Activity {
                     if (url.equals(ORIGIN + f)) name = f;
                 }
                 try {
+                    if ("index.html".equals(name) && kemas != null) {
+                        File f = kemas.halaman();
+                        if (f != null) return new WebResourceResponse("text/html", "utf-8", new FileInputStream(f));
+                    }
+                    if ("pasukan.js".equals(name)) return new WebResourceResponse("text/javascript", "utf-8", pasukan());
                     if (name != null) {
-                        return new WebResourceResponse(name.endsWith("html") ? "text/html" : name.endsWith("js") ? "text/javascript" : "font/woff2",
+                        return new WebResourceResponse(name.endsWith("html") ? "text/html" : "font/woff2",
                                 name.endsWith("woff2") ? null : "utf-8", getAssets().open(name));
                     }
                 } catch (IOException e) {
@@ -61,6 +82,49 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         web.loadUrl(ORIGIN);
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        terima(i);
+        web.evaluateJavascript("window.terimaPasukan&&terimaPasukan()", null);
+    }
+
+    /** Pautan workshift://team/KOD dari halaman muat turun. Halaman akan tanya pengguna dahulu sebelum guna. */
+    private void terima(Intent i) {
+        Uri u = i == null ? null : i.getData();
+        String k = u == null ? null : u.getLastPathSegment();
+        if (k != null && k.matches("[A-Za-z0-9_-]{1,20000}")) pasukanBaru = k;
+    }
+
+    private InputStream pasukan() throws IOException {
+        InputStream a = null;
+        try {
+            a = getAssets().open("pasukan.js");
+        } catch (IOException e) {
+            // APK tanpa nama: guna salinan yang disimpan
+        }
+        if (kemas != null) return kemas.pasukan(a);
+        if (a == null) throw new IOException("tiada nama");
+        return a;
+    }
+
+    /** Kunci update diambil daripada tandatangan app ini sendiri. */
+    @SuppressWarnings("deprecation")
+    private Kemas bukaKemas() {
+        try {
+            PackageInfo i = getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_SIGNATURES);
+            PublicKey k = CertificateFactory.getInstance("X.509")
+                    .generateCertificate(new ByteArrayInputStream(i.signatures[0].toByteArray())).getPublicKey();
+            return new Kemas(getFilesDir(), UPDATE, k, i.versionCode);
+        } catch (Exception e) {
+            return null; // app masih jalan, cuma tanpa update
+        }
+    }
+
+    private void hasil(String s) {
+        runOnUiThread(() -> web.evaluateJavascript("window.hasilKemas&&hasilKemas(" + JSONObject.quote(s) + ")", null));
     }
 
     /** Bar atas dan bawah telefon ikut warna latar tema. */
@@ -81,7 +145,81 @@ public class MainActivity extends Activity {
         });
     }
 
+    private interface Kerja {
+        void buat() throws Exception;
+    }
+
     private class Telefon {
+        /** Versi APK. Halaman baharu yang perlukan APK lebih baru akan minta pengguna muat turun APK. */
+        @JavascriptInterface
+        public int apk() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+            } catch (PackageManager.NameNotFoundException e) {
+                return 0;
+            }
+        }
+
+        @JavascriptInterface
+        public void semak() {
+            kerja(() -> hasil(kemas.semak()));
+        }
+
+        @JavascriptInterface
+        public void kemas() {
+            kerja(() -> {
+                kemas.pasang();
+                runOnUiThread(() -> web.loadUrl(ORIGIN));
+            });
+        }
+
+        @JavascriptInterface
+        public void siap() {
+            if (kemas != null) kemas.siap();
+        }
+
+        /** Kod nama pasukan yang baru dibuka dari pautan, sekali sahaja. */
+        @JavascriptInterface
+        public String pautan() {
+            String k = pasukanBaru;
+            pasukanBaru = "";
+            return k;
+        }
+
+        @JavascriptInterface
+        public String tampal() {
+            ClipData c = ((ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE)).getPrimaryClip();
+            CharSequence t = c == null || c.getItemCount() == 0 ? null : c.getItemAt(0).getText();
+            return t == null ? "" : t.toString();
+        }
+
+        @JavascriptInterface
+        public void kongsi(String text) {
+            runOnUiThread(() -> startActivity(Intent.createChooser(
+                    new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)));
+        }
+
+        @JavascriptInterface
+        public void muatApk() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(UPDATE + "WorkShift.apk")));
+                } catch (ActivityNotFoundException e) {
+                    hasil("ralat");
+                }
+            });
+        }
+
+        private void kerja(Kerja k) {
+            new Thread(() -> {
+                try {
+                    k.buat();
+                } catch (Exception e) {
+                    hasil("ralat");
+                }
+            }).start();
+        }
+
         @JavascriptInterface
         public void warna(String hex, boolean cerah) {
             if (!hex.matches("#[0-9a-f]{6}")) return;

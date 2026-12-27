@@ -29,6 +29,14 @@ Department FAL atau FAG dipilih dengan butang di atas halaman Schedule. Tekan un
 
 Elaun bulanan: attendance (asal RM 150), transport (asal RM 200) dan lain-lain. Semuanya boleh diubah dalam Settings.
 
+## Muat turun dan update
+
+Halaman muat turun: https://hamzahkojai.github.io/Workshift/ (GitHub Pages, branch `update`). Kod halaman itu ada dalam `unduh/`.
+
+App menyemak `versi.txt` dalam branch `update` setiap kali dibuka. Jika ada versi baru, app memuat turun halaman yang baru selepas pengguna tekan "Update now". Setiap update ditandatangani dengan kunci APK dan disemak dalam `Kemas.java` sebelum dipasang. Repo ini perlu kekal Public supaya update dan halaman muat turun berfungsi.
+
+APK di halaman itu tiada nama pasukan. Nama dikongsi melalui "Share app with friends" dalam Settings: nama berada selepas tanda `#` dalam pautan, jadi tidak dihantar ke pelayan.
+
 ## App Android
 
 Bila nak cuti, app tunjuk siapa boleh cover dan simpan nama yang dipilih. Orang Off masuk 7P dan orang Rehat masuk 7A. Kalau shift yang kosong itu bukan yang dia masuk, seorang dari shift lain pindah, supaya tiada shift yang kurang orang. Pada hari shift pendek (A, B, C), dua group lain masuk 7A dan 7P. Setiap orang ada rehat sekurang-kurangnya 8 jam. Nama ahli pasukan diisi dalam Tetapan. Senarai nama asal (`pasukan.js`) sengaja tidak disimpan dalam repo ini.
