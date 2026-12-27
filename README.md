@@ -25,7 +25,7 @@ Setiap group ada rekod sendiri (cuti, cover, swap dan OT), jadi tukar group tida
 
 Masuk ganti kawan: tekan hari Off atau Rehat, pilih "Cover for someone", kemudian pilih nama. Semua jam shift itu dikira OT ikut kadar hari Off atau Rehat, dan elaun shift dikira.
 
-Department FAL atau FAG dipilih masa mula-mula buka app, atau dalam Settings. Kedua-duanya ikut pusingan Group 1, 2 dan 3 yang sama, tetapi senarai nama dan rekodnya berasingan.
+Department FAL atau FAG dipilih dengan butang di atas halaman Schedule. Tekan untuk tengok; "Make this my group" untuk tukar jadual sendiri. Boleh juga dipilih masa mula-mula buka app, atau dalam Settings. Kedua-duanya ikut pusingan Group 1, 2 dan 3 yang sama, tetapi senarai nama dan rekodnya berasingan.
 
 Elaun bulanan: attendance (asal RM 150), transport (asal RM 200) dan lain-lain. Semuanya boleh diubah dalam Settings.
 
