@@ -1,5 +1,5 @@
 <resources>
-  <string name="app_name">Jadual Shift</string>
+  <string name="app_name">Work Shift</string>
   <color name="latar">#ECECEA</color>
   <color name="ic_bg">#111112</color>
   <style name="App" parent="@android:style/Theme.DeviceDefault.Light">

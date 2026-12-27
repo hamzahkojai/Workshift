@@ -15,6 +15,10 @@ Elaun shift dikira untuk setiap shift dalam tempoh gaji (asal: 7A RM 2.50, 7P RM
 
 Gaji dikira ikut tempoh gaji (contoh: November ialah 8 Nov hingga 4 Dis), bukan bulan kalendar. Tarikh tempoh yang belum diisi ialah anggaran. Gaji masuk 27hb, atau hari bekerja sebelumnya kalau 27hb jatuh pada Sabtu, Ahad atau cuti umum.
 
+App bermula dalam English. Bahasa Melayu boleh dipilih masa mula-mula buka app, atau di Settings > Language / Bahasa. Nama shift asal ikut bahasa, dan nama yang ditulis sendiri tidak berubah.
+
+Nama orang yang cover ditulis di bawah hari cuti dalam kalendar, dengan warna shift yang dia kerja. Nama tanpa dipotong ada di bawah kalendar.
+
 ## App Android
 
 Bila nak cuti, app tunjuk siapa boleh cover dan simpan nama yang dipilih. Orang Off masuk 7P dan orang Rehat masuk 7A. Kalau shift yang kosong itu bukan yang dia masuk, seorang dari shift lain pindah, supaya tiada shift yang kurang orang. Pada hari shift pendek (A, B, C), dua group lain masuk 7A dan 7P. Setiap orang ada rehat sekurang-kurangnya 8 jam. Nama ahli pasukan diisi dalam Tetapan. Senarai nama asal (`pasukan.js`) sengaja tidak disimpan dalam repo ini.
