@@ -37,6 +37,10 @@ App menyemak `versi.txt` dalam branch `update` setiap kali dibuka. Jika ada vers
 
 APK di halaman itu tiada nama pasukan. `NAMA_KUNCI` ialah senarai nama yang dikunci (PBKDF2-SHA256, AES-256-GCM) dan dibuka dengan kod team yang dikongsi secara peribadi; kod itu tidak disimpan di sini. Nama dikongsi melalui "Share app with friends" dalam Settings: nama berada selepas tanda `#` dalam pautan, jadi tidak dihantar ke pelayan.
 
+## Notification cover
+
+Bila cuti disimpan dengan nama cover, app menghantar permintaan ke Firestore projek team, terkunci dengan kunci team (AES-256-GCM). Telefon penerima menyemak lebih kurang setiap jam (`Semak.java`) dan memasang peringatan sendiri (`Peringat.java`). Alamat dan kunci saluran tidak ada dalam repo; ia sampai bersama nama pasukan yang dibuka dengan kod team.
+
 ## App Android
 
 Bila nak cuti, app tunjuk siapa boleh cover dan simpan nama yang dipilih. Orang Off masuk 7P dan orang Rehat masuk 7A. Kalau shift yang kosong itu bukan yang dia masuk, seorang dari shift lain pindah, supaya tiada shift yang kurang orang. Pada hari shift pendek (A, B, C), dua group lain masuk 7A dan 7P. Setiap orang ada rehat sekurang-kurangnya 8 jam. Nama ahli pasukan diisi dalam Tetapan. Senarai nama asal (`pasukan.js`) sengaja tidak disimpan dalam repo ini.

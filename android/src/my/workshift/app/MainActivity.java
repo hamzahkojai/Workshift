@@ -1,6 +1,8 @@
 package my.workshift.app;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.NotificationManager;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -11,7 +13,9 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
@@ -26,6 +30,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.security.PublicKey;
 import java.security.cert.CertificateFactory;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 /** Memaparkan index.html dari dalam app. Internet hanya untuk update (Kemas); halaman sendiri tidak dapat mengaksesnya. */
@@ -33,6 +40,7 @@ public class MainActivity extends Activity {
     // Jangan tukar alamat ini: data pengguna disimpan di bawahnya.
     private static final String ORIGIN = "https://appassets.androidplatform.net/";
     private static final String UPDATE = "https://raw.githubusercontent.com/hamzahkojai/Workshift/update/";
+    private final ExecutorService barisAwan = Executors.newSingleThreadExecutor();
     private WebView web;
     private Kemas kemas;
     private volatile String pasukanBaru = "";
@@ -96,6 +104,11 @@ public class MainActivity extends Activity {
         Uri u = i == null ? null : i.getData();
         String k = u == null ? null : u.getLastPathSegment();
         if (k != null && k.matches("[A-Za-z0-9_-]{1,20000}")) pasukanBaru = k;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int kod, String[] p, int[] h) {
+        web.evaluateJavascript("window.izinSiap&&izinSiap()", null);
     }
 
     private InputStream pasukan() throws IOException {
@@ -197,6 +210,70 @@ public class MainActivity extends Activity {
         public void kongsi(String text) {
             runOnUiThread(() -> startActivity(Intent.createChooser(
                     new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)));
+        }
+
+        /** Menggantikan semua peringatan cover: [{id, at (ms), t, b}]. */
+        @JavascriptInterface
+        public void peringat(String json) {
+            try {
+                Peringat.tetapkan(MainActivity.this, json);
+            } catch (Exception e) {
+                // senarai lama kekal
+            }
+        }
+
+        /** Alamat, kunci dan tag penerima untuk permintaan cover. {} untuk berhenti. */
+        @JavascriptInterface
+        public void awan(String cfg) {
+            kerjaAwan(() -> Semak.tetapkan(MainActivity.this, cfg));
+        }
+
+        @JavascriptInterface
+        public String diterima() {
+            return Semak.senarai(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void segar() {
+            kerjaAwan(() -> panggil("hasilAwan", Semak.segar(MainActivity.this)));
+        }
+
+        /** Menghantar atau membuang permintaan cover. ref dipulangkan jika berjaya. */
+        @JavascriptInterface
+        public void hantarAwan(String ops, String ref) {
+            kerjaAwan(() -> {
+                Semak.awan(MainActivity.this).hantar(new JSONArray(ops));
+                panggil("sampaiAwan", ref);
+            });
+        }
+
+        private void kerjaAwan(Kerja k) {
+            barisAwan.execute(() -> {
+                try {
+                    k.buat();
+                } catch (Exception e) {
+                    panggil("ralatAwan", "");
+                }
+            });
+        }
+
+        private void panggil(String f, String s) {
+            runOnUiThread(() -> web.evaluateJavascript("window." + f + "&&" + f + "(" + JSONObject.quote(s) + ")", null));
+        }
+
+        /** 1 dibenarkan, 0 belum. Minta kebenaran jika boleh. */
+        @JavascriptInterface
+        public int izin(boolean minta) {
+            boolean ok = getSystemService(NotificationManager.class).areNotificationsEnabled();
+            if (!ok && minta) runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33 && !getPreferences(MODE_PRIVATE).getBoolean("ditanya", false)) {
+                    getPreferences(MODE_PRIVATE).edit().putBoolean("ditanya", true).apply();
+                    requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 7);
+                } else {
+                    startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+                }
+            });
+            return ok ? 1 : 0;
         }
 
         @JavascriptInterface
