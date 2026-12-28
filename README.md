@@ -39,7 +39,7 @@ APK di halaman itu tiada nama pasukan. `NAMA_KUNCI` ialah senarai nama yang diku
 
 ## Notification cover
 
-Bila cuti disimpan dengan nama cover, app menghantar permintaan ke Firestore projek team, terkunci dengan kunci team (AES-256-GCM). Telefon penerima menyemak lebih kurang setiap jam (`Semak.java`) dan memasang peringatan sendiri (`Peringat.java`). Alamat dan kunci saluran tidak ada dalam repo; ia sampai bersama nama pasukan dalam pautan team.
+Bila cuti disimpan dengan nama cover, app menghantar permintaan ke Firestore projek team, terkunci dengan kunci team (AES-256-GCM). Telefon penerima menyemak lebih kurang setiap jam (`Semak.java`) dan memasang peringatan sendiri (`Peringat.java`). Telefon penerima menghantar resit, jadi penghantar nampak "Sent" atau "Received" di bawah kalendar. Alamat dan kunci saluran tidak ada dalam repo; ia sampai bersama nama pasukan dalam pautan team.
 
 ## App Android
 
