@@ -35,11 +35,11 @@ Halaman muat turun: https://hamzahkojai.github.io/Workshift/ (GitHub Pages, bran
 
 App menyemak `versi.txt` dalam branch `update` setiap kali dibuka. Jika ada versi baru, app memuat turun halaman yang baru selepas pengguna tekan "Update now". Setiap update ditandatangani dengan kunci APK dan disemak dalam `Kemas.java` sebelum dipasang. Repo ini perlu kekal Public supaya update dan halaman muat turun berfungsi.
 
-APK di halaman itu tiada nama pasukan. `NAMA_KUNCI` ialah senarai nama yang dikunci (PBKDF2-SHA256, AES-256-GCM) dan dibuka dengan kod team yang dikongsi secara peribadi; kod itu tidak disimpan di sini. Nama dikongsi melalui "Share app with friends" dalam Settings: nama berada selepas tanda `#` dalam pautan, jadi tidak dihantar ke pelayan.
+APK di halaman itu tiada nama pasukan. `NAMA_KUNCI` ialah senarai nama yang dikunci (PBKDF2-SHA256, AES-256-GCM) dan dibuka oleh pautan team yang dikongsi secara peribadi; pautan itu tidak disimpan di sini. Nama dikongsi melalui "Share app with friends" dalam Settings: nama berada selepas tanda `#` dalam pautan, jadi tidak dihantar ke pelayan.
 
 ## Notification cover
 
-Bila cuti disimpan dengan nama cover, app menghantar permintaan ke Firestore projek team, terkunci dengan kunci team (AES-256-GCM). Telefon penerima menyemak lebih kurang setiap jam (`Semak.java`) dan memasang peringatan sendiri (`Peringat.java`). Alamat dan kunci saluran tidak ada dalam repo; ia sampai bersama nama pasukan yang dibuka dengan kod team.
+Bila cuti disimpan dengan nama cover, app menghantar permintaan ke Firestore projek team, terkunci dengan kunci team (AES-256-GCM). Telefon penerima menyemak lebih kurang setiap jam (`Semak.java`) dan memasang peringatan sendiri (`Peringat.java`). Alamat dan kunci saluran tidak ada dalam repo; ia sampai bersama nama pasukan dalam pautan team.
 
 ## App Android
 
