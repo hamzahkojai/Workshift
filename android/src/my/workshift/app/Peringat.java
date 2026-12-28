@@ -23,7 +23,12 @@ public class Peringat extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context c, Intent i) {
+        if (Semak.GILIRAN.equals(i.getAction())) {
+            Semak.giliran(c, goAsync());
+            return;
+        }
         jalan(c);
+        if (i.getAction() != null) Semak.pasang(c);
     }
 
     private static SharedPreferences simpan(Context c) {

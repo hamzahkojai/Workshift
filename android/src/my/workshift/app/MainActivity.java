@@ -15,6 +15,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.View;
 import android.webkit.JavascriptInterface;
@@ -272,6 +273,20 @@ public class MainActivity extends Activity {
                     requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 7);
                 } else {
                     startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+                }
+            });
+            return ok ? 1 : 0;
+        }
+
+        /** 1 jika telefon benarkan app jalan di belakang tanpa had bateri, 0 belum. Minta kebenaran jika boleh. */
+        @JavascriptInterface
+        public int bateri(boolean minta) {
+            boolean ok = getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName());
+            if (!ok && minta) runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));
+                } catch (ActivityNotFoundException e) {
+                    startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
                 }
             });
             return ok ? 1 : 0;
