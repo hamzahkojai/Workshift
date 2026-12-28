@@ -266,7 +266,8 @@ public class MainActivity extends Activity {
         public int izin(boolean minta) {
             boolean ok = getSystemService(NotificationManager.class).areNotificationsEnabled();
             if (!ok && minta) runOnUiThread(() -> {
-                if (Build.VERSION.SDK_INT >= 33 && !getPreferences(MODE_PRIVATE).getBoolean("ditanya", false)) {
+                if (Build.VERSION.SDK_INT >= 33 && (!getPreferences(MODE_PRIVATE).getBoolean("ditanya", false)
+                        || shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS))) {
                     getPreferences(MODE_PRIVATE).edit().putBoolean("ditanya", true).apply();
                     requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 7);
                 } else {
