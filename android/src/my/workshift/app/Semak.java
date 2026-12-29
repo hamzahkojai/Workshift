@@ -16,6 +16,7 @@ import android.os.SystemClock;
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Consumer;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -28,6 +29,10 @@ public class Semak extends JobService {
     private static final int KERJA = 11;
     private static final long SELANG = 900_000L;
     static final String GILIRAN = "my.workshift.app.SEMAK";
+    static final String SEGERA = "my.workshift.app.SEGERA";
+
+    /** Halaman yang sedang dibuka, supaya ia dikemas kini serta-merta. */
+    static volatile Consumer<String> paparan;
 
     @Override
     public boolean onStartJob(JobParameters p) {
@@ -48,6 +53,20 @@ public class Semak extends JobService {
         pasang(c);
         new Thread(() -> {
             segarJikaLama(c);
+            p.finish();
+        }).start();
+    }
+
+    /** Siaga mendapat tahu ada perubahan. */
+    static void segera(Context c, BroadcastReceiver.PendingResult p) {
+        new Thread(() -> {
+            try {
+                String s = segar(c);
+                Consumer<String> h = paparan;
+                if (h != null) h.accept(s);
+            } catch (Exception e) {
+                // cuba lagi pada giliran seterusnya
+            }
             p.finish();
         }).start();
     }

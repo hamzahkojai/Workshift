@@ -41,6 +41,7 @@ public class MainActivity extends Activity {
     // Jangan tukar alamat ini: data pengguna disimpan di bawahnya.
     private static final String ORIGIN = "https://appassets.androidplatform.net/";
     private static final String UPDATE = "https://raw.githubusercontent.com/hamzahkojai/Workshift/update/";
+    private volatile String bukaBaru = "";
     private final ExecutorService barisAwan = Executors.newSingleThreadExecutor();
     private WebView web;
     private Kemas kemas;
@@ -96,13 +97,13 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        Siaga.paparan = s -> panggil("hasilAwan", s);
+        Semak.paparan = s -> panggil("hasilAwan", s);
         Siaga.pasang(this);
     }
 
     @Override
     protected void onPause() {
-        Siaga.paparan = null;
+        Semak.paparan = null;
         super.onPause();
     }
 
@@ -111,6 +112,7 @@ public class MainActivity extends Activity {
         super.onNewIntent(i);
         terima(i);
         web.evaluateJavascript("window.terimaPasukan&&terimaPasukan()", null);
+        web.evaluateJavascript("window.bukaCover&&bukaCover()", null);
     }
 
     private void panggil(String f, String s) {
@@ -119,6 +121,8 @@ public class MainActivity extends Activity {
 
     /** Pautan workshift://team/KOD dari halaman muat turun. Halaman akan tanya pengguna dahulu sebelum guna. */
     private void terima(Intent i) {
+        String b = i == null ? null : i.getStringExtra("buka");
+        if (b != null && b.matches("[A-Za-z0-9/-]{1,80}")) bukaBaru = b;
         Uri u = i == null ? null : i.getData();
         String k = u == null ? null : u.getLastPathSegment();
         if (k != null && k.matches("[A-Za-z0-9_-]{1,20000}")) pasukanBaru = k;
@@ -273,6 +277,14 @@ public class MainActivity extends Activity {
                     panggil("ralatAwan", "");
                 }
             });
+        }
+
+        /** Id notification yang ditekan, sekali sahaja. Kosong jika app dibuka biasa. */
+        @JavascriptInterface
+        public String buka() {
+            String b = bukaBaru;
+            bukaBaru = "";
+            return b;
         }
 
         /** 1 dibenarkan, 0 belum. Minta kebenaran jika boleh. */

@@ -1,9 +1,6 @@
 package my.workshift.app;
 
-import android.app.Notification;
-import android.app.NotificationChannel;
 import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
@@ -11,28 +8,26 @@ import android.net.ConnectivityManager;
 import android.net.Network;
 import android.os.IBinder;
 import android.os.PowerManager;
-import java.util.function.Consumer;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * Menjaga satu sambungan ke Firestore supaya permintaan cover sampai serta-merta. Android mewajibkan notification
- * tetap untuk perkhidmatan begini; ia diletakkan di saluran senyap. Jika telefon menutupnya, Semak masih menyemak
- * setiap 15 minit dan menghidupkannya semula.
+ * Menjaga satu sambungan ke Firestore supaya permintaan cover sampai serta-merta. Berjalan di belakang tanpa
+ * notification tetap: Android membenarkannya untuk app yang dikecualikan daripada penjimatan bateri. Tanpa
+ * kebenaran itu Android menutupnya selepas app ditinggalkan. Semak menyemak setiap 15 minit dan memanggil
+ * startService semula, yang juga mengekalkan keutamaan proses ini (Android menurunkannya selepas 30 minit senyap).
+ * Mesti dalam proses sendiri: proses yang pernah menunjukkan skrin dibekukan bila app ditinggalkan.
  */
 public class Siaga extends Service {
-    private static final String SALURAN = "siaga";
     private static final long MAKS = 300_000L;
-
-    /** Halaman yang sedang dibuka, supaya ia dikemas kini serta-merta. */
-    static volatile Consumer<String> paparan;
 
     private Thread benang;
     private volatile Talian talian;
     private volatile boolean tamat;
     private final Object tunggu = new Object();
     private boolean segera;
-    private String cfg = "";
+    private volatile String url = "";
+    private volatile String tag = "";
 
     private final ConnectivityManager.NetworkCallback rangkaian = new ConnectivityManager.NetworkCallback() {
         private Network lalu;
@@ -50,7 +45,8 @@ public class Siaga extends Service {
     static void pasang(Context c) {
         Intent i = new Intent(c, Siaga.class);
         try {
-            if (Semak.cfg(c).has("u")) c.startForegroundService(i);
+            JSONObject o = Semak.cfg(c);
+            if (o.has("u")) c.startService(i.putExtra("url", o.getString("url")).putExtra("u", o.getString("u")));
             else c.stopService(i);
         } catch (IllegalStateException | SecurityException | JSONException e) {
             // tidak dibenarkan sekarang
@@ -59,30 +55,28 @@ public class Siaga extends Service {
 
     @Override
     public void onCreate() {
+        // Saluran notification tetap daripada versi 3.0
+        getSystemService(NotificationManager.class).deleteNotificationChannel("siaga");
         getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(rangkaian);
     }
 
     @Override
     public int onStartCommand(Intent i, int f, int id) {
-        startForeground(9, notis());
-        String baru;
-        try {
-            JSONObject o = Semak.cfg(this);
-            if (!o.has("u")) throw new JSONException("tiada");
-            baru = o.toString();
-        } catch (JSONException e) {
+        String u = i == null ? null : i.getStringExtra("u");
+        if (u == null) {
             stopSelf();
             return START_NOT_STICKY;
         }
-        if (benang == null || !baru.equals(cfg)) {
-            cfg = baru;
+        if (benang == null || !u.equals(tag) || !i.getStringExtra("url").equals(url)) {
+            url = i.getStringExtra("url");
+            tag = u;
             sambungSemula();
         }
         if (benang == null) {
             benang = new Thread(this::jaga, "siaga");
             benang.start();
         }
-        return START_STICKY;
+        return START_REDELIVER_INTENT;
     }
 
     private void sambungSemula() {
@@ -104,9 +98,7 @@ public class Siaga extends Service {
         while (!tamat) {
             long mula = System.currentTimeMillis();
             try {
-                JSONObject o = Semak.cfg(this);
-                if (!o.has("u")) break;
-                Talian t = new Talian(o.getString("url"), o.getString("u"), this::berubah);
+                Talian t = new Talian(url, tag, this::berubah);
                 talian = t;
                 if (tamat) break;
                 t.dengar();
@@ -127,32 +119,10 @@ public class Siaga extends Service {
         }
     }
 
+    /** Proses utama yang membaca isi dan memberitahu, supaya hanya satu proses menulis simpanan. */
     private void berubah() {
-        PowerManager.WakeLock w = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "workshift:siaga");
-        w.acquire(60_000);
-        try {
-            String s = Semak.segar(this);
-            Consumer<String> p = paparan;
-            if (p != null) p.accept(s);
-        } catch (Exception e) {
-            // Semak cuba lagi pada giliran seterusnya
-        } finally {
-            if (w.isHeld()) w.release();
-        }
-    }
-
-    private Notification notis() {
-        NotificationChannel s = new NotificationChannel(SALURAN, "Ready for cover requests", NotificationManager.IMPORTANCE_MIN);
-        s.setShowBadge(false);
-        getSystemService(NotificationManager.class).createNotificationChannel(s);
-        boolean ms = Semak.simpan(this).getString("cfg", "").contains("\"bahasa\":\"ms\"");
-        return new Notification.Builder(this, SALURAN)
-                .setSmallIcon(Peringat.ikon(this))
-                .setContentTitle(ms ? "Sedia terima permintaan cover" : "Ready for cover requests")
-                .setColor(0xFF006836)
-                .setContentIntent(PendingIntent.getActivity(this, 4, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
-                .setOngoing(true)
-                .build();
+        getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "workshift:siaga").acquire(10_000);
+        sendBroadcast(new Intent(this, Peringat.class).setAction(Semak.SEGERA).addFlags(Intent.FLAG_RECEIVER_FOREGROUND));
     }
 
     @Override

@@ -23,6 +23,10 @@ public class Peringat extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context c, Intent i) {
+        if (Semak.SEGERA.equals(i.getAction())) {
+            Semak.segera(c, goAsync());
+            return;
+        }
         if (Semak.GILIRAN.equals(i.getAction())) {
             Semak.giliran(c, goAsync());
             return;
@@ -89,8 +93,9 @@ public class Peringat extends BroadcastReceiver {
     static void tunjuk(Context c, String id, String tajuk, String isi) {
         NotificationManager m = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         m.createNotificationChannel(new NotificationChannel(SALURAN, "Cover", NotificationManager.IMPORTANCE_HIGH));
-        PendingIntent p = PendingIntent.getActivity(c, 2,
-                new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        // id dibawa supaya setiap notification membuka permintaannya sendiri
+        PendingIntent p = PendingIntent.getActivity(c, id.hashCode(),
+                new Intent(c, MainActivity.class).setAction("my.workshift.app.BUKA").putExtra("buka", id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         m.notify(id, 1, new Notification.Builder(c, SALURAN)
                 .setSmallIcon(ikon(c))

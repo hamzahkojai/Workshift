@@ -10,11 +10,15 @@ cp *.woff2 "$W/assets/"
 # TANPA_NAMA=1 untuk APK yang dimuat naik ke tempat awam
 if [ -f ../pasukan.js ] && [ -z "$TANPA_NAMA" ]; then cp ../pasukan.js "$W/assets/"; fi
 # Fon dibawa dalam app supaya jalan tanpa internet
-python3 - ../index.html "$W/assets/index.html" <<'P'
+# TERUS=fail: nama dan kunci team dibawa bersama app (fail itu tiada dalam repo)
+python3 - ../index.html "$W/assets/index.html" "${TERUS:-}" <<'P'
 import re,sys
 s=open(sys.argv[1]).read()
 s,n=re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>','<style>@font-face{font-family:Outfit;src:url(outfit.woff2);font-weight:100 900}</style>',s)
 assert n==1
+if sys.argv[3]:
+    assert s.count("const TERUS='';")==1
+    s=s.replace("const TERUS='';","const TERUS='%s';"%open(sys.argv[3]).read().strip())
 open(sys.argv[2],'w').write(s)
 P
 "$BT/aapt2" compile --dir res -o "$W/res.zip"
