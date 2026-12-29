@@ -248,7 +248,7 @@ input[type=range]{appearance:none;min-height:34px;height:34px;padding:0;border-r
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const VERSI=[31,'3.1.1']; // sama dengan versionCode dan versionName dalam AndroidManifest.xml
+const VERSI=[32,'3.2']; // sama dengan versionCode dan versionName dalam AndroidManifest.xml
 // Bahasa: English asal, Bahasa Melayu pilihan. Data yang disimpan tidak ikut bahasa
 let bhs='en',H,HS,B;
 const L=(en,ms)=>bhs==='ms'?ms:en;
@@ -728,8 +728,8 @@ async function connect(){const slow=setTimeout(()=>{if(!ready){problem='wait';no
 let kem=null,kemMasa=0,kemTanya=false,kemSibuk=false;const bolehKem=!!window.Telefon?.semak;
 const perluApk=()=>kem&&(kem.apk||0)>window.Telefon.apk();
 const semakKem=t=>{kemTanya=t;kemMasa=Date.now();if(t)$('kS').textContent=L('Checking...','Sedang semak...');window.Telefon.semak()};
-const kemUI=()=>{const a=$('kemA'),v=kem?.v;$('bKem').hidden=!bolehKem;$('kV').textContent=L('Version ','Versi ')+VERSI[1];$('kS').textContent=kem?L('New version','Versi baru'):L('Check now','Semak sekarang');a.hidden=!kem;a.textContent=L(`Update to version ${v}`,`Update ke versi ${v}`);$('bSet').classList.toggle('baru',!!kem);
-  $('kemT').textContent=L(`Version ${v} is ready`,`Versi ${v} dah ada`);$('kemP').textContent=perluApk()?L('This one opens your browser to download the app. Install it over this one. Your records stay.','Yang ni akan buka browser untuk muat turun app. Install atas app ni. Rekod kau kekal.'):L('It takes a few seconds. Your records stay.','Ambil masa beberapa saat. Rekod kau kekal.');$('kemL').innerHTML=(kem?.apa?.[cfg.bahasa]||[]).map(x=>`<li>${esc(x)}</li>`).join('');$('kemY').disabled=kemSibuk;$('kemY').textContent=kemSibuk?L('Updating...','Sedang update...'):L('Update now','Update sekarang')};
+let pasGagal=0,pasTanya=false;const dalamApp=()=>!!window.Telefon.pasangApk&&pasGagal<2;const kemUI=()=>{const a=$('kemA'),v=kem?.v;$('bKem').hidden=!bolehKem;$('kV').textContent=L('Version ','Versi ')+VERSI[1];$('kS').textContent=kem?L('New version','Versi baru'):L('Check now','Semak sekarang');a.hidden=!kem;a.textContent=L(`Update to version ${v}`,`Update ke versi ${v}`);$('bSet').classList.toggle('baru',!!kem);
+  $('kemT').textContent=L(`Version ${v} is ready`,`Versi ${v} dah ada`);$('kemP').textContent=perluApk()?dalamApp()?L('The app updates itself and closes for a moment. Tap the notification to open it again. Your records stay.','App update sendiri dan tertutup sekejap. Tekan notification untuk buka semula. Rekod kau kekal.'):L('This one opens your browser to download the app. Install it over this one. Your records stay.','Yang ni akan buka browser untuk muat turun app. Install atas app ni. Rekod kau kekal.'):L('It takes a few seconds. Your records stay.','Ambil masa beberapa saat. Rekod kau kekal.');$('kemL').innerHTML=(kem?.apa?.[cfg.bahasa]||[]).map(x=>`<li>${esc(x)}</li>`).join('');$('kemY').disabled=kemSibuk;$('kemY').textContent=pasTanya?L('Tap Update to continue','Tekan Update untuk teruskan'):kemSibuk?L('Updating...','Sedang update...'):L('Update now','Update sekarang')};
 const bukaKem=()=>{$('dSet').close();$('kemErr').textContent='';if(kem)localStorage['kemas-nanti']=kem.n+' '+key(new Date());kemUI();$('dKem').showModal()};
 // Selepas semakan update: kebenaran notification dahulu, kemudian nama
 const ingatNama=()=>{tanyaIzin()||pilihAku()||tanyaBateri()};
@@ -739,8 +739,10 @@ window.hasilKemas=s=>{semakDah=true;const t=kemTanya;kemTanya=false;if(s==='rala
   let o;try{o=JSON.parse(s)}catch(e){return}kem=o.n>VERSI[0]?o:null;if($('dKem').open&&!kemSibuk&&!kem)$('dKem').close();kemUI();if(!kem){if(t)$('kS').textContent=L('Up to date','Dah terkini');else ingatNama();return}
   // Pop-up sekali sehari sahaja, dan tidak mengganggu kerja yang sedang dibuat
   if(t)return bukaKem();const h=kem.n+' '+key(new Date());if(localStorage['kemas-nanti']===h||document.querySelector('dialog[open]')||!$('mula').hidden||pick||nc||isi)return;bukaKem()};
+// Pemasangan dalam app: "tanya" bila Android minta pengesahan. Dua kali gagal: guna browser
+window.hasilPasang=s=>{pasTanya=s==='tanya';if(!pasTanya){kemSibuk=false;if(s==='ralat')pasGagal++}kemUI();$('kemErr').textContent=s!=='ralat'?'':dalamApp()?L('The update did not finish. Check your internet and try again.','Update tak siap. Semak internet dan cuba lagi.'):L('Your phone did not allow it. Tap Update now to use the browser instead.','Phone kau tak benarkan. Tekan Update sekarang untuk guna browser.')};
 $('bKem').onclick=()=>kem?bukaKem():semakKem(true);$('kemA').onclick=bukaKem;$('kemN').onclick=()=>$('dKem').close();
-$('kemY').onclick=()=>{$('kemErr').textContent='';if(perluApk()){$('dKem').close();return window.Telefon.muatApk()}kemSibuk=true;kemUI();window.Telefon.kemas()};
+$('kemY').onclick=()=>{$('kemErr').textContent='';if(perluApk()){if(dalamApp()){kemSibuk=true;kemUI();return window.Telefon.pasangApk(L(`Updated to version ${kem.v}`,`Dah update ke versi ${kem.v}`),L('Tap to open the app.','Tekan untuk buka app.'))}$('dKem').close();return window.Telefon.muatApk()}kemSibuk=true;kemUI();window.Telefon.kemas()};
 if(bolehKem){const l=+localStorage['kemas-versi']||0;localStorage['kemas-versi']=VERSI[0];kemUI();setTimeout(()=>{if(l&&l<VERSI[0])toast(L(`Updated to version ${VERSI[1]}.`,`Dah update ke versi ${VERSI[1]}.`));semakKem(false)},1200)}
 document.addEventListener('visibilitychange',()=>{if(bolehKem&&!document.hidden&&!kemSibuk&&Date.now()-kemMasa>36e5)semakKem(false)});
 // Kongsi app. Nama pasukan dibawa dalam bahagian # pautan, yang tidak dihantar ke mana-mana pelayan

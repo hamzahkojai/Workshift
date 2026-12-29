@@ -98,6 +98,8 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         Semak.paparan = s -> panggil("hasilAwan", s);
+        Pasang.hasil = s -> panggil("hasilPasang", s);
+        getSystemService(NotificationManager.class).cancel(Pasang.TANDA, 1);
         Siaga.pasang(this);
     }
 
@@ -315,6 +317,18 @@ public class MainActivity extends Activity {
                 }
             });
             return ok ? 1 : 0;
+        }
+
+        /** Memuat turun dan memasang APK baru dari dalam app. tajuk dan isi untuk notification selepas siap. */
+        @JavascriptInterface
+        public void pasangApk(String tajuk, String isi) {
+            new Thread(() -> {
+                try {
+                    Pasang.mula(MainActivity.this, kemas.apk(), tajuk, isi);
+                } catch (Exception e) {
+                    panggil("hasilPasang", "ralat");
+                }
+            }).start();
         }
 
         @JavascriptInterface

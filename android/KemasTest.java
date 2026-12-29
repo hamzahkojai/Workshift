@@ -20,4 +20,6 @@ public class KemasTest{
   ok("v19".equals(isi(k)),"cuba kedua");ok(isi(k)==null,"dua kali gagal, balik ke APK");
   k.semak();k.pasang();ok("v19".equals(isi(k)),"boleh pasang semula");k.siap();ok(isi(new Kemas(d,u,kp.getPublic(),20))==null,"APK lebih baru menang");
   ok(new String(Kemas.baca(k.pasukan(new ByteArrayInputStream("n".getBytes())))).equals("n")&&new String(Kemas.baca(k.pasukan(null))).equals("n"),"nama disimpan");
+  byte[] ap="apk".getBytes();w.put("/app-19.apk",ap);w.put("/versi.txt",tanda(kp.getPrivate(),"19 "+Kemas.sha256("v19".getBytes())+" "+Kemas.sha256(ap)+"\n{}\n"));Kemas z=new Kemas(d,u,kp.getPublic(),17);z.semak();ok(Arrays.equals(z.apk(),ap),"apk");ok(Arrays.equals(z.apk(),ap),"apk semak semula");
+  w.put("/app-19.apk","diubah".getBytes());boolean t=false;try{z.apk();}catch(IOException e){t=true;}ok(t,"apk diubah ditolak");keluar(kp.getPrivate(),20,"v20");w.put("/app-20.apk",ap);t=false;try{z.apk();}catch(IOException e){t=true;}ok(t,"apk tanpa cap ditolak");
   s.stop(0);System.out.println("OK");}}

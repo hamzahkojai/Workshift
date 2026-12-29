@@ -32,6 +32,7 @@ public class Peringat extends BroadcastReceiver {
             return;
         }
         jalan(c);
+        if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) Pasang.selesai(c);
         if (i.getAction() != null) Semak.pasang(c);
     }
 

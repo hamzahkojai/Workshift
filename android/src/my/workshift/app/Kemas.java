@@ -21,7 +21,7 @@ import java.util.Base64;
 /**
  * Update app: memuat turun index.html yang baru. Data pengguna dan nama pasukan tidak disentuh.
  *
- * Fail versi.txt: baris 1 tandatangan (base64), baris 2 "nombor sha256-halaman", selebihnya JSON untuk halaman.
+ * Fail versi.txt: baris 1 tandatangan (base64), baris 2 "nombor sha256-halaman sha256-apk", selebihnya JSON untuk halaman.
  * Tandatangan meliputi semuanya selepas baris 1 dan dibuat dengan kunci yang sama seperti APK,
  * jadi orang lain yang dapat mengubah fail di internet pun tidak dapat menghantar update.
  */
@@ -39,6 +39,7 @@ final class Kemas {
     private final int apk;
     private int baru;
     private String sha;
+    private String shaApk;
 
     /** @param apk versi halaman yang dibawa dalam APK (versionCode) */
     Kemas(File dir, String alamat, PublicKey kunci, int apk) {
@@ -65,6 +66,7 @@ final class Kemas {
         String[] h = teks(b, i + 1, j).trim().split(" ");
         baru = Integer.parseInt(h[0]);
         sha = h[1];
+        shaApk = h.length > 2 ? h[2] : null;
         return teks(b, j + 1, b.length);
     }
 
@@ -82,6 +84,16 @@ final class Kemas {
         tulis("cuba", 0);
         tulis("versi", baru);
         if (lama != baru) halaman(lama).delete();
+    }
+
+    /** Memuat turun APK versi yang baru disemak, untuk dipasang oleh Pasang. */
+    synchronized byte[] apk() throws IOException {
+        if (shaApk == null) semak();
+        String h = shaApk;
+        shaApk = null;
+        byte[] b = ambil(alamat + "app-" + baru + ".apk");
+        if (h == null || !h.equals(sha256(b))) throw new TidakSah("apk");
+        return b;
     }
 
     /** Halaman yang dimuat turun, atau null untuk guna halaman dalam APK. */
