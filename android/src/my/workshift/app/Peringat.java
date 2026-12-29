@@ -103,7 +103,7 @@ public class Peringat extends BroadcastReceiver {
                 .build());
     }
 
-    private static int ikon(Context c) {
+    static int ikon(Context c) {
         return c.getResources().getIdentifier("ic_notis", "drawable", c.getPackageName());
     }
 }

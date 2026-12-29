@@ -94,10 +94,27 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        Siaga.paparan = s -> panggil("hasilAwan", s);
+        Siaga.pasang(this);
+    }
+
+    @Override
+    protected void onPause() {
+        Siaga.paparan = null;
+        super.onPause();
+    }
+
+    @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         terima(i);
         web.evaluateJavascript("window.terimaPasukan&&terimaPasukan()", null);
+    }
+
+    private void panggil(String f, String s) {
+        runOnUiThread(() -> web.evaluateJavascript("window." + f + "&&" + f + "(" + JSONObject.quote(s) + ")", null));
     }
 
     /** Pautan workshift://team/KOD dari halaman muat turun. Halaman akan tanya pengguna dahulu sebelum guna. */
@@ -256,10 +273,6 @@ public class MainActivity extends Activity {
                     panggil("ralatAwan", "");
                 }
             });
-        }
-
-        private void panggil(String f, String s) {
-            runOnUiThread(() -> web.evaluateJavascript("window." + f + "&&" + f + "(" + JSONObject.quote(s) + ")", null));
         }
 
         /** 1 dibenarkan, 0 belum. Minta kebenaran jika boleh. */

@@ -62,8 +62,12 @@ public class Semak extends JobService {
         }
     }
 
-    private static SharedPreferences simpan(Context c) {
+    static SharedPreferences simpan(Context c) {
         return c.getSharedPreferences("awan", Context.MODE_PRIVATE);
+    }
+
+    static JSONObject cfg(Context c) throws JSONException {
+        return new JSONObject(simpan(c).getString("cfg", "{}"));
     }
 
     /** cfg: {url, k, u} daripada halaman, atau {} untuk berhenti menyemak. */
@@ -78,6 +82,7 @@ public class Semak extends JobService {
 
     /** Dipanggil juga selepas telefon dihidupkan semula atau app dikemas kini. */
     static void pasang(Context c) {
+        Siaga.pasang(c);
         JobScheduler j = c.getSystemService(JobScheduler.class);
         AlarmManager m = c.getSystemService(AlarmManager.class);
         PendingIntent p = PendingIntent.getBroadcast(c, 3, new Intent(c, Peringat.class).setAction(GILIRAN),
